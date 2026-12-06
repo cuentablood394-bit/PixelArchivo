@@ -26,7 +26,25 @@ const itemCard = g => `<article class="item">${cover(g,'small')}
   <div>${stars(g.avg_rating)}</div>
   <div class="item-meta">${esc(g.console)} · ${g.year||'—'} · ${esc(g.format||'')}</div></div></article>`;
 let MONETAG_URL='';
-const adSlot = (kind,label) => ADS[kind] && MONETAG_URL ? `<aside class="ad-slot" aria-label="Publicidad"><span>PUBLICIDAD · ${esc(label)}</span><iframe src="${esc(MONETAG_URL+kind)}" title="Anuncio" sandbox="allow-scripts allow-popups" loading="lazy" referrerpolicy="no-referrer"></iframe></aside>` : '';
+let monetagLoaded=false;
+const MONETAG_ZONES=[
+ {id:'12438831',src:'https://n6wxm.com/vignette.min.js'},
+ {id:'12438826',src:'https://nap5k.com/tag.min.js'}
+];
+function loadMonetag(){
+ if(monetagLoaded || !Object.values(ADS).some(Boolean)) return;
+ monetagLoaded=true;
+ for(const zone of MONETAG_ZONES){
+  if(document.querySelector(`script[data-pixelarchivo-zone="${zone.id}"]`)) continue;
+  const script=document.createElement('script');
+  script.dataset.zone=zone.id;
+  script.dataset.pixelarchivoZone=zone.id;
+  script.src=zone.src;
+  script.async=true;
+  (document.body||document.head).appendChild(script);
+ }
+}
+const adSlot = (kind,label) => ADS[kind] ? `<aside class="ad-slot" aria-label="Publicidad"><span>PUBLICIDAD · ${esc(label)}</span><p class="small muted">Los formatos publicitarios se muestran de forma automática en esta página.</p></aside>` : '';
 const fmtDate = d => {if(!d)return '';const normalized=d.replace(' ','T');const date=new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(normalized)?normalized:normalized+'Z');return Number.isNaN(date.getTime())?'—':date.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});};
 
 async function api(path, opts={}) {
@@ -49,7 +67,7 @@ async function init() {
   CONSOLES.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
   $('#footerConsoles').textContent = CONSOLES.join(' · ');
   const cfg = await api('/api/config').catch(e=>{SETUP_ERROR=e.message;return null;});
-  if (cfg) { ADS=cfg.ads; MONETAG_URL=cfg.monetag?'/ads/':''; MEDIA_ORIGIN=cfg.mediaOrigin||''; }
+  if (cfg) { ADS=cfg.ads; MEDIA_ORIGIN=cfg.mediaOrigin||''; }
   $('#searchForm').addEventListener('submit', e => {
     e.preventDefault();
     const q = $('#q').value.trim(), c = $('#consoleFilter').value;
@@ -57,6 +75,7 @@ async function init() {
     navigate('/?'+p.toString());
   });
   render();
+  loadMonetag();
 }
 
 function render() {
