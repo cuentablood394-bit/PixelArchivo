@@ -63,7 +63,7 @@ create table if not exists public.link_checks (
 );
 create table if not exists public.automation_config (
  id integer primary key check(id=1), enabled boolean not null default false,
- max_per_day integer not null default 1 check(max_per_day between 1 and 2),
+ max_per_day integer not null default 5 check(max_per_day between 1 and 5),
  auto_publish boolean not null default false, last_run timestamptz, updated_at timestamptz not null default now()
 );
 create table if not exists public.candidates (
