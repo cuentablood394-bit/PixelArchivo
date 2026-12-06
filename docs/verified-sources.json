@@ -1,0 +1,170 @@
+[
+  {
+    "url": "https://www.ppsspp.org/download/",
+    "final_url": "https://www.ppsspp.org/download/",
+    "status": 200,
+    "title": "Download – PPSSPP",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://pcsx2.net/downloads/",
+    "final_url": "https://pcsx2.net/downloads/",
+    "status": 200,
+    "title": "PCSX2",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.duckstation.org/",
+    "final_url": "https://www.duckstation.org/",
+    "status": 200,
+    "title": "DuckStation: Fast PS1 Emulator",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://dolphin-emu.org/download/",
+    "final_url": "https://dolphin-emu.org/download/",
+    "status": 403,
+    "title": "Establishing a secure connection ...",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://melonds.kuribo64.net/downloads.php",
+    "final_url": "https://melonds.kuribo64.net/downloads.php",
+    "status": 200,
+    "title": "Downloads - melonDS",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.retroarch.com/?page=platforms",
+    "final_url": "https://www.retroarch.com/platforms.html",
+    "status": 200,
+    "title": "Download RetroArch - Classic Games on Windows, Mac, Linux, Android, iOS &amp; Consoles",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://rpcs3.net/download",
+    "final_url": "https://rpcs3.net/download",
+    "status": 403,
+    "title": "Just a moment...",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://github.com/Trixarian/NetherSX2-patch",
+    "final_url": "https://github.com/Trixarian/NetherSX2-patch",
+    "status": 200,
+    "title": "GitHub - Trixarian/NetherSX2-patch: Continuation of NetherSX2 based on AetherSX2 4248 · GitHub",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://mgba.io/downloads.html",
+    "final_url": "https://mgba.io/downloads.html",
+    "status": 200,
+    "title": "Downloads - mGBA",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.portedgames.com/",
+    "final_url": "https://portedgames.com/",
+    "status": 200,
+    "title": "PortedGames: Every Fan Port of a Classic Game",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://portedgames.com/",
+    "final_url": "https://portedgames.com/",
+    "status": 200,
+    "title": "PortedGames: Every Fan Port of a Classic Game",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://fangamesdb.com/android.html",
+    "final_url": "https://fangamesdb.com/android.html",
+    "status": 200,
+    "title": "Decomp &amp; recomp games on Android: 179 native ports | FanGamesDB",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://openportsgames.com/en/android/",
+    "final_url": "https://openportsgames.com/en/android/",
+    "status": 200,
+    "title": "Android ports (APK) · OpenPortsGames",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.gamebrew.org/wiki/List_of_all_PSP_homebrew",
+    "final_url": "https://www.gamebrew.org/wiki/List_of_all_PSP_homebrew",
+    "status": 200,
+    "title": "List of all PSP homebrew - GameBrew",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.gamebrew.org/wiki/List_of_GBA_homebrew_games",
+    "final_url": "https://www.gamebrew.org/wiki/List_of_GBA_homebrew_games",
+    "status": 200,
+    "title": "List of GBA homebrew games - GameBrew",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://itch.io/games/tag-gameboy-advance",
+    "final_url": "https://itch.io/games/tag-gameboy-advance",
+    "status": 200,
+    "title": "Top games tagged Game Boy Advance - itch.io",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://itch.io/games/tag-nintendo-ds",
+    "final_url": "https://itch.io/games/tag-ds",
+    "status": 200,
+    "title": "Top games tagged Nintendo DS - itch.io",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://itch.io/games/tag-dreamcast",
+    "final_url": "https://itch.io/games/tag-dreamcast",
+    "status": 200,
+    "title": "Top games tagged Dreamcast - itch.io",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://gbatemp.net/forums/",
+    "final_url": "https://gbatemp.net/forums/",
+    "status": 403,
+    "title": "Just a moment...",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://github.com/topics/ps2-homebrew",
+    "final_url": "https://github.com/topics/ps2-homebrew",
+    "status": 200,
+    "title": "ps2-homebrew · GitHub Topics · GitHub",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://github.com/topics/n64-recompilation",
+    "final_url": "https://github.com/topics/n64-recompilation",
+    "status": 200,
+    "title": "n64-recompilation · GitHub Topics · GitHub",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://github.com/topics/android-port",
+    "final_url": "https://github.com/topics/android-port",
+    "status": 200,
+    "title": "android-port · GitHub Topics · GitHub",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.psx-place.com/",
+    "final_url": "https://www.psx-place.com/",
+    "status": 403,
+    "title": "Just a moment...",
+    "checked_at": "2026-12-06"
+  },
+  {
+    "url": "https://www.retroplatform.com/",
+    "final_url": "https://www.retroplatform.com/",
+    "status": 200,
+    "title": "RetroPlatform - Player, Content and Delivery Framework",
+    "checked_at": "2026-12-06"
+  }
+]

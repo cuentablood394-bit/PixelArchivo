@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-06T20:48:45.184Z",
+  "bundler": "@netlify/zip-it-and-ship-it / esbuild",
+  "cloud_deployed": false,
+  "functions": 4,
+  "api_extracted_smoke": [
+    {
+      "path": "/.netlify/functions/api/api/consoles",
+      "status": 200,
+      "body_type": "application/json; charset=utf-8"
+    },
+    {
+      "path": "/.netlify/functions/api/",
+      "status": 200,
+      "body_type": "text/html; charset=utf-8"
+    },
+    {
+      "path": "/.netlify/functions/api/api/admin/emulators",
+      "status": 401,
+      "body_type": "application/json; charset=utf-8"
+    }
+  ]
+}

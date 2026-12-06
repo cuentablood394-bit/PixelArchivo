@@ -2,7 +2,7 @@
 const $ = (s, el=document) => el.querySelector(s);
 const $$ = (s, el=document) => [...el.querySelectorAll(s)];
 const app = $('#app');
-let CONSOLES = [], ADS = { home:true, game:true, article:true };
+let CONSOLES = [], PLATFORMS=[], CSRF='', ADS = { home:false, game:false, article:false };
 let commentSort = 'recent', selectedRating = 0;
 
 const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -21,39 +21,29 @@ const cover = (g, cls='') => safeMedia(g.cover_url) ? `<div class="artwork ${cls
   <span class="c-title">${esc(g.title)}</span>
   <span class="c-year">${g.year||''} · ${esc(g.language||'')}</span>
   <span class="c-band" style="background:${esc(g.cover_accent||'#D9A441')}"></span></div>`;
+const platformNames=g=>(g.platform_slugs||[]).map(s=>PLATFORMS.find(p=>p.slug===s)?.name||s).join(' / ')||g.console;
 const itemCard = g => `<article class="item">${cover(g,'small')}
   <div class="item-body"><h3><a href="/juego/${esc(g.slug)}" data-route>${esc(g.title)}</a></h3>
   <div>${stars(g.avg_rating)}</div>
-  <div class="item-meta">${esc(g.console)} · ${g.year||'—'} · ${esc(g.format||'')}</div></div></article>`;
-let MONETAG_URL='';
+  <div class="item-meta">${esc(platformNames(g))} · ${g.year||'—'} · ${esc(g.format||'')}</div></div></article>`;
 let monetagLoaded=false;
-const MONETAG_ZONES=[
- {id:'12438831',src:'https://n6wxm.com/vignette.min.js'},
- {id:'12438826',src:'https://nap5k.com/tag.min.js'}
-];
+const placement=()=>location.pathname.startsWith('/admin')?'':location.pathname.startsWith('/juego/')?'game':/^\/(guia|guias|articulos)/.test(location.pathname)?'article':'home';
 function loadMonetag(){
- if(monetagLoaded || !Object.values(ADS).some(Boolean)) return;
- monetagLoaded=true;
- for(const zone of MONETAG_ZONES){
-  if(document.querySelector(`script[data-pixelarchivo-zone="${zone.id}"]`)) continue;
-  const script=document.createElement('script');
-  script.dataset.zone=zone.id;
-  script.dataset.pixelarchivoZone=zone.id;
-  script.src=zone.src;
-  script.async=true;
-  (document.body||document.head).appendChild(script);
- }
+ const p=placement();if(monetagLoaded||!p||!ADS[p])return;monetagLoaded=true;
+ const zones=[...(ADS.vignette!==false?[{id:'12438831',src:'https://n6wxm.com/vignette.min.js'}]:[]),...(ADS.in_page_push!==false?[{id:'12438826',src:'https://nap5k.com/tag.min.js'}]:[])];
+ for(const z of zones){if(document.querySelector(`script[data-pixelarchivo-zone="${z.id}"]`))continue;const script=document.createElement('script');script.dataset.zone=z.id;script.dataset.pixelarchivoZone=z.id;script.src=z.src;script.async=true;document.body.appendChild(script);}
 }
-const adSlot = (kind,label) => ADS[kind] ? `<aside class="ad-slot" aria-label="Publicidad"><span>PUBLICIDAD · ${esc(label)}</span><p class="small muted">Los formatos publicitarios se muestran de forma automática en esta página.</p></aside>` : '';
+// These formats are not banners. Do not fabricate an empty slot or an impression.
+const adSlot=()=>'';
 const fmtDate = d => {if(!d)return '';const normalized=d.replace(' ','T');const date=new Date(/(?:Z|[+-]\d{2}:?\d{2})$/.test(normalized)?normalized:normalized+'Z');return Number.isNaN(date.getTime())?'—':date.toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'});};
 
 async function api(path, opts={}) {
-  const r = await fetch(path, { headers:{'Content-Type':'application/json'}, ...opts });
+  const r = await fetch(path, { headers:{'Content-Type':'application/json',...(CSRF?{'x-csrf-token':CSRF}:{})}, ...opts });
   const data = await r.json().catch(()=>({}));
   if (!r.ok) throw new Error(data.error || 'Error de red');
   return data;
 }
-function navigate(path) { history.pushState({},'',path); render(); window.scrollTo(0,0); }
+function navigate(path) { if(!location.pathname.startsWith('/admin')||!path.startsWith('/admin')){location.assign(path);return;} history.pushState({},'',path); render(); window.scrollTo(0,0); }
 document.addEventListener('click', e => {
   const a = e.target.closest('a[data-route]');
   if (a) { e.preventDefault(); navigate(a.getAttribute('href')); }
@@ -62,7 +52,7 @@ window.addEventListener('popstate', render);
 
 async function init() {
   $('#today').textContent = new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  CONSOLES = await api('/api/consoles').catch(()=>[]);
+  CONSOLES = await api('/api/consoles').catch(()=>[]); PLATFORMS=await api('/api/platforms').catch(()=>[]);
   const sel = $('#consoleFilter');
   CONSOLES.forEach(c => { const o=document.createElement('option'); o.value=c; o.textContent=c; sel.appendChild(o); });
   $('#footerConsoles').textContent = CONSOLES.join(' · ');
@@ -71,10 +61,10 @@ async function init() {
   $('#searchForm').addEventListener('submit', e => {
     e.preventDefault();
     const q = $('#q').value.trim(), c = $('#consoleFilter').value;
-    const p = new URLSearchParams(); if (q) p.set('q',q); if (c) p.set('console',c);
+    const p = new URLSearchParams(); if (q) p.set('q',q); if (c) p.set('platform',PLATFORMS.find(p=>p.name===c)?.slug||c);
     navigate('/?'+p.toString());
   });
-  render();
+  await render();
   loadMonetag();
 }
 
@@ -82,6 +72,7 @@ function render() {
   return renderRoute().catch(e=>{app.innerHTML=`<h1>No se pudo cargar esta sección</h1><div class="notice">${esc(e.message)}</div><p><a href="/" data-route>Volver al archivo</a></p>`;});
 }
 async function renderRoute() {
+  if(/^\/(consolas|consola\/|emuladores|guias|guia\/)/.test(location.pathname))return;
   document.title = 'PixelArchivo — Juegos clásicos, emulación y ports';
   const path = location.pathname;
   const qs = new URLSearchParams(location.search);
@@ -97,42 +88,11 @@ async function renderRoute() {
 
 /* ---------- PORTADA ---------- */
 async function homePage(qs) {
-  const q = qs.get('q')||'', cons = qs.get('console')||'', sort = qs.get('sort')||'recent';
-  if (q || cons || qs.has('sort')) {
-    app.innerHTML = `<p class="spinner">Buscando…</p>`;
-    const games = await api(`/api/games?q=${encodeURIComponent(q)}&console=${encodeURIComponent(cons)}&sort=${encodeURIComponent(sort)}&per_page=60`).catch(()=>[]);
-    app.innerHTML = `<h1>${q||cons ? 'Resultados del catálogo' : sort==='popular'?'Los más consultados':'Últimas incorporaciones'}</h1><p class="lede">${games.length} juego(s) ${q?`para “${esc(q)}”`:''} ${cons?`en ${esc(cons)}`:''}. Si no ves el que buscas, <a href="/solicitudes" data-route>pídelo</a>.</p>
-      ${games.length ? `<div class="grid" style="margin-top:18px">${games.map(itemCard).join('')}</div>` : `<div class="empty">Nada por aquí. Prueba con otro nombre o <a href="/solicitudes" data-route>solicita el juego</a>.</div>`}`;
-    return;
-  }
-  app.innerHTML = `<p class="spinner">Cargando el catálogo…</p>`;
-  const [recent, popular] = await Promise.all([
-    api('/api/games?sort=recent&per_page=8').catch(()=>[]),
-    api('/api/games?sort=popular&per_page=6').catch(()=>[]),
-  ]);
-  const featured = recent.find(g=>g.slug==='openttd') || popular[0] || recent[0];
-  const rest = recent.filter(g => !featured || g.id !== featured.id);
-  const counts = await api('/api/catalog-stats').catch(()=>({}));
-  app.innerHTML = `
-  ${featured ? `<div class="editorial-kicker"><span>EL ARCHIVO / EDICIÓN ABIERTA</span><span>Jugar. Conservar. Compartir.</span></div><section class="feature">${cover(featured)}
-    <div><span class="badge accent">La elección del archivo</span>
-    <h1 style="margin-top:10px"><a href="/juego/${esc(featured.slug)}" data-route style="color:var(--ink)">${esc(featured.title)}</a></h1>
-    <div class="meta-line"><span>${esc(featured.console)}</span><span>${featured.year||''}</span><span>${esc(featured.developer||'')}</span><span>${stars(featured.avg_rating)}</span></div>
-    <p class="lede">${esc((featured.description||'').split('\n')[0])}</p>
-    <p><a class="btn" href="/juego/${esc(featured.slug)}" data-route>Abrir ficha</a></p></div></section>` : ''}
-  ${adSlot('home','Portada')}
-  <div class="section-head"><h2><span class="num">01</span>Recién añadidos</h2><a href="/?sort=recent" data-route>Ver todos</a></div>
-  <div class="recent-grid">${rest.slice(0,4).map(itemCard).join('') || '<div class="empty">Aún no hay juegos. Vuelve pronto.</div>'}</div>
-  <div class="two-col">
-    <section><div class="section-head"><h2><span class="num">02</span>Más consultados</h2></div>
-      <ol class="ranked">${popular.map((g,i)=>`<li><span class="n">${i+1}</span><span><a class="t" href="/juego/${esc(g.slug)}" data-route>${esc(g.title)}</a><br><span class="small muted">${esc(g.console)} · ${g.year||''}</span></span><span class="m">${g.views||0} visitas</span></li>`).join('')}</ol></section>
-    <section><div class="section-head"><h2><span class="num">03</span>Recomendados</h2></div>
-      <div class="grid" style="grid-template-columns:1fr 1fr">${recent.slice(0,4).map(itemCard).join('')}</div></section>
-  </div>
-  <div class="section-head"><h2><span class="num">04</span>Elige tu plataforma</h2></div>
-  <div class="console-index">${CONSOLES.map(c=>`<a href="/?console=${encodeURIComponent(c)}" data-route>${esc(c)}<span class="cnt">${counts[c]||0}</span></a>`).join('')}</div>
-  <section class="archive-note"><span class="note-label">NOTAS DEL ARCHIVO</span><h2>Un enlace oficial, o ningún enlace.</h2><p>Los clásicos sin una fuente de distribución autorizada se quedan en borrador. El catálogo público arranca con proyectos libres y descargas desde sus autores.</p><a href="/articulos/emulacion-responsable" data-route>Antes de instalar: una guía breve ↗</a></section><hr class="rule">
-  <p class="muted small">¿No encuentras un juego? Puedes <a href="/solicitudes" data-route>solicitarlo</a> o dejar una sugerencia. Las solicitudes se revisan antes de publicarse.</p>`;
+ const data=await api('/api/games?'+new URLSearchParams({...Object.fromEntries(qs),envelope:'1'}));
+ const page=data.page,pages=Math.ceil(data.total/data.page_size);
+ const link=n=>'/?'+new URLSearchParams({...Object.fromEntries(qs),page:n});
+ app.innerHTML=`<p class="eyebrow">EL ARCHIVO / ${new Date().getFullYear()}</p><h1>Juegos de siempre.<br>Proyectos que siguen vivos.</h1><p class="lede">Ports, homebrew, recompilaciones y fan games. Fichas útiles, fuentes a la vista y espacio para la comunidad.</p><nav class="platform-index" aria-label="Explorar plataformas">${PLATFORMS.map(p=>`<a href="/consola/${esc(p.slug)}">${esc(p.name)}</a>`).join('')}</nav><div class="section-head"><h2>${qs.size?'Resultados del catálogo':'Últimas incorporaciones'}</h2><span>${data.total} fichas</span></div><form id="catalogFilters" class="catalog-filters"><label>Tipo<select name="type"><option value="">Todos</option>${[['game','Juego'],['port','Port'],['homebrew','Homebrew'],['recompilation','Recompilación'],['fangame','Fan game'],['emulation','Emulación']].map(([v,l])=>`<option value="${v}" ${qs.get('type')===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Estado<select name="state"><option value="">Todos</option>${['active','complete','beta','demo','paused','experimental'].map(v=>`<option ${qs.get('state')===v?'selected':''}>${STATE_LABELS[v]||v}</option>`).join('')}</select></label><label>Orden<select name="sort">${[['recent','Recientes'],['popular','Más consultados'],['rating','Valoración'],['updated','Actualización']].map(([v,l])=>`<option value="${v}" ${qs.get('sort')===v?'selected':''}>${l}</option>`).join('')}</select></label><button>Aplicar</button></form>${data.items.length?`<div class="grid">${data.items.map(itemCard).join('')}</div>`:'<p>No hay fichas para esta selección. Prueba otra búsqueda o <a href="/solicitudes">propón un proyecto</a>.</p>'}${pages>1?`<nav class="pagination" aria-label="Paginación">${page>1?`<a href="${esc(link(page-1))}">← Anterior</a>`:''}<span>Página ${page} de ${pages}</span>${page<pages?`<a href="${esc(link(page+1))}">Siguiente →</a>`:''}</nav>`:''}<div class="section-head"><h2>Rutas de exploración</h2></div><ul class="editorial-list"><li><a href="/emuladores">El directorio de emuladores</a> — proyectos, sistemas y enlaces de referencia.</li><li><a href="/guias">Guías del archivo</a> — antes de instalar, distingue juego, motor y recursos.</li><li><a href="/solicitudes">¿Qué falta aquí?</a> — propone un juego o una fuente.</li></ul>`;
+ $('#catalogFilters').onsubmit=e=>{e.preventDefault();const p=new URLSearchParams(qs);for(const [k,v]of new FormData(e.target)){v?p.set(k,v):p.delete(k);}p.delete('page');navigate('/?'+p);};
 }
 
 /* ---------- FICHA DE JUEGO ---------- */
@@ -153,7 +113,7 @@ async function gamePage(slug) {
     <button data-report="${c.id}" style="background:none;border:none;color:var(--muted);padding:0">Reportar</button></div>
     <div class="replies">${(c.replies||[]).map(commentHtml).join('')}</div></div>`;
   app.innerHTML = `
-  <p class="crumbs"><a href="/" data-route>Catálogo</a> / ${esc(g.console)} / <strong>${esc(g.title)}</strong></p>
+  <p class="crumbs"><a href="/" data-route>Catálogo</a> / ${(g.platform_slugs||[]).map(s=>`<a href="/consola/${esc(s)}">${esc(PLATFORMS.find(p=>p.slug===s)?.name||s)}</a>`).join(' / ')} / <strong>${esc(g.title)}</strong></p>
   <div class="ficha">
     <div>${cover(g)}
       <div class="gallery">${gallery.map(src=>`<a href="${esc(src)}" target="_blank" rel="noopener"><img src="${esc(src)}" alt="Captura de ${esc(g.title)}" loading="lazy"></a>`).join('')}</div><p class="small muted">Imágenes de referencia. <a href="/creditos.html">Fuentes y créditos</a>.</p></div>
@@ -168,13 +128,13 @@ async function gamePage(slug) {
         ${dead ? `<p class="error">El enlace de descarga está caído. Lo estamos revisando; el botón queda desactivado hasta confirmarlo.</p>
           <span class="btn disabled">Descarga no disponible</span>
           <p class="small"><button data-reportlink style="background:none;border:none;color:var(--accent-d);padding:0;text-decoration:underline">Reportar enlace caído</button> · Fuente registrada: ${esc(g.download_source||'—')}</p>`
-        : g.download_url ? `<p>Fuente: <strong>${esc(g.download_source||'Fuente autorizada')}</strong>. Comprobamos la disponibilidad de la página. Esta fuente es un proyecto oficial; revisa su licencia y elige allí tu versión.</p>
-          <a class="btn" href="${esc(g.download_url)}" target="_blank" rel="noopener nofollow">${g.download_kind==='direct'?'Descargar archivo':'Ir a la descarga oficial ↗'}</a>
+        : g.download_url ? `<p>Fuente: <strong>${esc(g.download_source||'Fuente externa')}</strong>. ${g.source_kind==='official'?'Proyecto oficial.':'Fuente independiente / comunitaria.'} ${g.manual_upload?'Añadido manualmente por el propietario; no comprobado por HTTP.':'Accesibilidad revisada, no garantía de seguridad, licencia ni funcionamiento.'}</p>
+          <a class="btn" href="${esc(g.download_url)}" target="_blank" rel="noopener noreferrer nofollow">${({project:'Visitar proyecto ↗',download_page:'Abrir página de descarga ↗',direct:'Abrir archivo externo ↗',information:'Consultar información ↗'})[g.link_kind]||'Abrir fuente externa ↗'}</a>
           <p class="small muted">Si el enlace no funciona, <button data-reportlink style="background:none;border:none;color:var(--accent-d);padding:0;text-decoration:underline">repórtalo</button> y lo revisamos.</p>`
         : `<p class="muted">La fuente está pendiente de comprobación. El enlace permanece oculto hasta obtener una respuesta válida; no mostramos descargas sin verificar.</p>`}
       </div>
-      <aside class="specs"><h3>Ficha técnica</h3><dl>
-        ${[['Consola',g.console],['Desarrollador',g.developer],['Año',g.year],['Idioma',g.language],['Formato',g.format],['Tamaño',g.size],['Compatibilidad',g.compatibility],['Emulador recomendado',g.emulator],['Instalación',g.install_notes],['Créditos',g.credits],['Etiquetas',g.tags]].filter(r=>r[1]).map(r=>`<div class="row"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}
+      ${gameRelationsHtml(g)}<aside class="specs"><h3>Ficha técnica</h3><dl>
+        ${[['Plataformas',platformNames(g)],['Plataforma original',g.original_platform],['Versión',g.version],['Tipo',TYPE_LABELS[g.project_type]||g.project_type],['Estado',STATE_LABELS[g.project_state]||g.project_state],['Género',g.genre],['Requisitos',g.requirements],['Desarrollador',g.developer],['Año',g.year],['Idioma',g.language],['Formato',g.format],['Tamaño',g.size],['Compatibilidad',g.compatibility],['Emulador recomendado',g.emulator],['Instalación',g.install_notes],['Créditos',g.credits],['Etiquetas',g.tags]].filter(r=>r[1]).map(r=>`<div class="row"><dt>${r[0]}</dt><dd>${esc(r[1])}</dd></div>`).join('')}
       </dl></aside>
     </div>
   </div>
@@ -255,13 +215,16 @@ async function adminPage(path) {
   const me = await api('/api/admin/me').catch(()=>null);
   if (!me) return adminLogin();
   const tab = (path.split('/')[2] || 'dashboard');
-  const tabs = [['dashboard','Panel'],['games','Juegos'],['new','Añadir juego'],['media','Imágenes'],['comments','Comentarios'],['requests','Solicitudes'],['links','Enlaces'],['automation','Automatización'],['jobs','Tareas'],['ads','Publicidad'],['audit','Historial']];
+  CSRF=me.csrf;
+  const tabs = [['dashboard','Panel'],['games','Juegos'],['new','Añadir juego'],['media','Imágenes'],['comments','Comentarios'],['requests','Solicitudes'],['links','Enlaces'],['automation','Automatización'],['jobs','Tareas'],['consoles','Plataformas'],['emulators','Emuladores'],['recommendations','Directorios'],['guides','Guías'],['discovery-sources','Fuentes'],['discovery','Descubrimiento'],['ads','Publicidad'],['audit','Historial']];
   app.innerHTML = `<div class="admin-wrap"><h1>Administración</h1>
   <p class="muted small">Sesión: ${esc(me.email)} · <button id="logoutBtn" style="background:none;border:none;color:var(--accent-d);padding:0;text-decoration:underline">Cerrar sesión</button></p>
   <div class="admin-grid"><nav class="admin-side">${tabs.map(t=>`<a href="/admin/${t[0]}" data-route class="${tab===t[0]?'active':''}">${t[1]}</a>`).join('')}</nav>
   <section id="adminBody"><p class="spinner">Cargando…</p></section></div></div>`;
   $('#logoutBtn').addEventListener('click', async ()=>{ await api('/api/admin/logout',{method:'POST'}).catch(()=>{}); navigate('/admin'); });
   const body = $('#adminBody');
+  if (RESOURCE_SCHEMAS[tab]) return adminResource(body,tab);
+  if(tab==='discovery')return adminDiscovery(body);
   if (tab==='dashboard') return adminDashboard(body);
   if (tab==='games') return adminGames(body);
   if (tab==='new') return adminGameForm(body, null);
@@ -315,42 +278,43 @@ async function adminGames(body) {
   const games = await api('/api/admin/games').catch(()=>[]);
   body.innerHTML = `<h2>Juegos</h2><p><a class="btn small" href="/admin/new" data-route>Añadir juego</a></p>
   <table class="data"><tr><th>Título</th><th>Consola</th><th>Estado</th><th>Enlace</th><th></th></tr>
-  ${games.map(g=>`<tr><td><a href="/juego/${esc(g.slug)}" data-route>${esc(g.title)}</a></td><td>${esc(g.console)}</td><td>${g.status==='draft'?'Borrador':'Publicado'}</td><td>${g.download_status==='dead'?'<span class="error">Caído</span>':(g.download_url?'OK':'—')}</td>
-  <td><button class="btn secondary small" data-edit="${g.id}">Editar</button> <button class="btn danger small" data-del="${g.id}">Eliminar</button></td></tr>`).join('')}</table>`;
+  ${games.map(g=>`<tr><td><a href="/juego/${esc(g.slug)}" data-route>${esc(g.title)}</a></td><td>${esc(g.console)}</td><td>${g.status==='archived'?'Archivado':g.status==='draft'?'Borrador':'Publicado'}</td><td>${g.download_status==='dead'?'<span class="error">Caído</span>':(g.download_url?'OK':'—')}</td>
+  <td><button class="btn secondary small" data-edit="${g.id}">Editar</button> <button class="btn secondary small" data-archive="${g.id}" data-restore="${g.status==='archived'}">${g.status==='archived'?'Restaurar':'Archivar'}</button> <button class="btn danger small" data-del="${g.id}">Eliminar</button></td></tr>`).join('')}</table>`;
   $('table',body)?.addEventListener('click', async e => {
+    const ar=e.target.closest('[data-archive]');if(ar){await api('/api/admin/games/'+ar.dataset.archive+'/archive',{method:'POST',body:JSON.stringify({restore:ar.dataset.restore==='true'})});return adminGames(body);}
     const ed=e.target.closest('[data-edit]'), del=e.target.closest('[data-del]');
     if (ed) { const g=games.find(x=>x.id==ed.dataset.edit); adminGameForm(body, g); }
     if (del && confirm('¿Eliminar este juego y sus comentarios?')) { await api(`/api/admin/games/${del.dataset.del}`,{method:'DELETE'}); adminGames(body); }
   });
 }
 async function adminGameForm(body, g) {
-  const isEdit = !!g;
+  const isEdit = !!g; const emulators=await api('/api/admin/emulators'),rels=g?await api('/api/admin/games/'+g.id+'/relations'):{emulators:[],links:[]};
   body.innerHTML = `<h2>${isEdit?'Editar':'Añadir'} juego</h2>${g && !g.source_authorized?'<div class="notice info">Borrador sin fuente autorizada. Revisa sus textos, idioma, formato y compatibilidad antes de publicar; los datos iniciales no sustituyen una comprobación editorial.</div>':''}
-  <form class="box" id="gameForm"><div class="form-grid">
+  <p class="notice info">Guardar publica inmediatamente. La URL se conserva sin comprobar HTTP y esta ficha queda excluida de la revisión diaria. Para retirarla, usa Archivar en la lista.</p><form class="box" id="gameForm"><div class="form-grid">${gameExtraFields(g,emulators,rels)}
     <div><label>Título *</label><input name="title" required value="${esc(g?.title||'')}"></div>
     <div><label>Consola *</label><select name="console" required>${CONSOLES.map(c=>`<option ${g?.console===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div><label>Desarrollador</label><input name="developer" value="${esc(g?.developer||'')}"></div>
     <div><label>Año</label><input name="year" type="number" value="${g?.year||''}"></div>
-    <div><label>Idioma</label><input name="language" value="${esc(g?.language||'Español')}"></div>
+    <div><label>Idioma</label><input name="language" value="${esc(g?.language||'')}"></div>
     <div><label>Formato</label><input name="format" value="${esc(g?.format||'')}" placeholder="CD-ROM (BIN/CUE), ROM, ISO…"></div>
     <div><label>Tamaño</label><input name="size" value="${esc(g?.size||'')}"></div>
     <div><label>Compatibilidad</label><input name="compatibility" value="${esc(g?.compatibility||'')}"></div>
     <div><label>Emulador recomendado</label><input name="emulator" value="${esc(g?.emulator||'')}"></div>
-    <div><label>Enlace directo (solo fuente autorizada)</label><input name="download_url" value="${esc(g?.download_url||'')}" placeholder="https://…"></div>
+    <div><label>URL principal externa</label><input name="download_url" value="${esc(g?.download_url||'')}" placeholder="https://…"></div>
     <div><label>Fuente</label><input name="download_source" value="${esc(g?.download_source||'')}"></div>
     <div><label>Créditos</label><input name="credits" value="${esc(g?.credits||'')}"></div>
     <div><label>Etiquetas (separadas por comas)</label><input name="tags" value="${esc(g?.tags||'')}"></div>
     <div class="full"><label>Portada (local o Supabase Storage)</label><input name="cover_url" value="${esc(g?.cover_url||'')}" placeholder="/media/imagen.jpg"><input type="file" id="coverFile" accept="image/jpeg,image/png,image/webp"><button type="button" class="btn secondary small" id="uploadCover">Subir portada</button></div>
     <div class="full"><label>Galería (una URL de imagen subida por línea)</label><textarea name="gallery">${esc(JSON.parse(g?.gallery||'[]').join('\n'))}</textarea><input type="file" id="galleryFile" multiple accept="image/jpeg,image/png,image/webp"><button type="button" class="btn secondary small" id="uploadGallery">Añadir imágenes</button></div>
-    <div><label>Tipo de enlace</label><select name="download_kind"><option value="official" ${g?.download_kind!=='direct'?'selected':''}>Página oficial de distribución</option><option value="direct" ${g?.download_kind==='direct'?'selected':''}>Archivo directo autorizado</option></select></div>
-    <div class="checks"><label><input type="checkbox" name="source_authorized" ${g?.source_authorized?'checked':''}> He comprobado la autorización de distribución de esta fuente</label></div>
+    <div><label>Tipo de enlace</label><select name="download_kind"><option value="official" ${g?.download_kind!=='direct'?'selected':''}>Página externa (campo heredado)</option><option value="direct" ${g?.download_kind==='direct'?'selected':''}>Archivo externo (campo heredado)</option></select></div>
+    <div class="checks"><label><input type="checkbox" name="source_authorized" ${g?.source_authorized?'checked':''}> He revisado editorialmente la fuente (no implica que sea oficial)</label></div>
     <div><label>Color de portada</label><input name="cover_color" type="color" value="${esc(g?.cover_color||'#2F5D50')}"></div>
     <div><label>Acento de portada</label><input name="cover_accent" type="color" value="${esc(g?.cover_accent||'#D9A441')}"></div>
     <div class="full"><label>Descripción</label><textarea name="description">${esc(g?.description||'')}</textarea></div>
     <div class="full"><label>Historia del juego</label><textarea name="history">${esc(g?.history||'')}</textarea></div>
     <div class="full"><label>Requisitos de instalación</label><textarea name="install_notes">${esc(g?.install_notes||'')}</textarea></div>
     <div class="full"><label>Descripción SEO (máx. 155 caracteres)</label><input name="seo_description" maxlength="155" value="${esc(g?.seo_description||'')}"></div>
-    <div><label>Estado</label><select name="status"><option value="published" ${g?.status==='published'?'selected':''}>Publicado</option><option value="draft" ${g?.status!=='published'?'selected':''}>Borrador</option></select></div>
+    <p class="small muted full">Esta ficha se publicará al guardar. Para ocultarla después, usa Archivar en la lista de juegos.</p>
   </div>
   <p><button class="btn" type="submit">${isEdit?'Guardar cambios':'Publicar juego'}</button>
   <button class="btn secondary" type="button" id="aiBtn">Generar textos con IA</button> <span id="gameMsg"></span></p></form>
@@ -358,7 +322,7 @@ async function adminGameForm(body, g) {
   const upload = async (file) => {
     if(file.size>3*1024*1024)throw new Error('La imagen debe pesar menos de 3 MB.');
     const f=new FormData(); f.append('image',file);
-    const r=await fetch('/api/admin/media',{method:'POST',body:f}); const j=await r.json(); if(!r.ok) throw new Error(j.error); return j.url;
+    const r=await fetch('/api/admin/media',{method:'POST',headers:{'x-csrf-token':CSRF},body:f}); const j=await r.json(); if(!r.ok) throw new Error(j.error); return j.url;
   };
   $('#uploadCover').onclick=async()=>{try {const file=$('#coverFile').files[0];if(!file)return;$('#gameForm').elements.cover_url.value=await upload(file);}catch(e){alert(e.message);}};
   $('#uploadGallery').onclick=async()=>{try {for(const file of $('#galleryFile').files){ const el=$('#gameForm').elements.gallery;el.value+=(el.value?'\n':'')+await upload(file); }}catch(e){alert(e.message);}};
@@ -372,6 +336,7 @@ async function adminGameForm(body, g) {
   });
   $('#gameForm').addEventListener('submit', async e => {
     e.preventDefault(); const f=new FormData(e.target); const data=Object.fromEntries(f);
+    data.platform_slugs=f.getAll('platform_slugs');data.emulators=(data.emulator_order||'').split(',').map(x=>Number(x.trim())).filter(Boolean).map(id=>({id}));delete data.emulator_order;try{data.links=JSON.parse(data.external_links||'[]');}catch{$('#gameMsg').textContent='Enlaces: JSON inválido';return;}delete data.external_links;
     data.year = data.year ? Number(data.year) : null;
     data.gallery=JSON.stringify((data.gallery||'').split('\n').map(x=>x.trim()).filter(Boolean));
     data.source_authorized=!!f.get('source_authorized');
@@ -398,7 +363,7 @@ async function adminRequests(body) {
 }
 async function adminLinks(body) {
   const checks = await api('/api/admin/link-checks');
-  body.innerHTML = `<h2>Verificación de enlaces</h2><p class="muted small">Netlify programa lotes cada 6 horas. Cada enlace se revisa cuando supera 24 horas; por defecto se procesan hasta 20 por lote. No se borran juegos. Un timeout o 403 no demuestra un enlace caído.</p><p><button class="btn" id="checkNow">Encolar revisión de enlaces vencidos</button> <span id="checkMsg"></span></p><p><a href="/admin/jobs" data-route>Ver progreso y resultados de las tareas ↗</a></p><table class="data"><tr><th>Juego</th><th>HTTP</th><th>Resultado</th><th>Nota</th><th>Fecha</th></tr>${checks.map(c=>`<tr><td>${esc(c.title)}</td><td>${c.http_status||'—'}</td><td>${c.ok?'OK':'Revisión'}</td><td>${esc(c.note||'')}</td><td>${fmtDate(c.checked_at)}</td></tr>`).join('')||'<tr><td colspan="5">Todavía no hay comprobaciones.</td></tr>'}</table>`;
+  body.innerHTML = `<h2>Verificación de enlaces</h2><p class="muted small">Netlify programa un lote diario a las 08:15 UTC. Cada enlace se revisa cuando supera 24 horas; por defecto se procesan hasta 20 por lote. Se excluyen las fichas manuales. Se archiva solo si todas las fuentes devuelven 404/410 en tres revisiones diarias consecutivas; un timeout o 403 no retira la ficha.</p><p><button class="btn" id="checkNow">Encolar revisión de enlaces vencidos</button> <span id="checkMsg"></span></p><p><a href="/admin/jobs" data-route>Ver progreso y resultados de las tareas ↗</a></p><table class="data"><tr><th>Juego</th><th>HTTP</th><th>Resultado</th><th>Nota</th><th>Fecha</th></tr>${checks.map(c=>`<tr><td>${esc(c.title)}</td><td>${c.http_status||'—'}</td><td>${c.ok?'OK':'Revisión'}</td><td>${esc(c.note||'')}</td><td>${fmtDate(c.checked_at)}</td></tr>`).join('')||'<tr><td colspan="5">Todavía no hay comprobaciones.</td></tr>'}</table>`;
   $('#checkNow').onclick=async()=>{
     const btn=$('#checkNow');btn.disabled=true;
     try{const r=await api('/api/admin/check-links',{method:'POST'});$('#checkMsg').textContent=r.note;}catch(e){$('#checkMsg').textContent=e.message;}finally{btn.disabled=false;}
@@ -408,37 +373,37 @@ async function adminAutomation(body) {
   const d = await api('/api/admin/automation').catch(()=>null);
   if (!d) return;
   body.innerHTML = `<h2>Automatización de contenido</h2>
-  <div class="notice info">El sistema elige candidatos del registro editorial, usa YouTube como señal de popularidad si hay clave, detecta duplicados y genera <strong>borradores</strong>. Si no hay fuente de descarga autorizada, <strong>no inventa enlaces</strong>: el borrador espera tu revisión. Se ejecuta mediante funciones programadas de Netlify, sin navegador abierto ni servidor permanente. Las fuentes se buscan solo en el registro editorial autorizado; no se extraen de vídeos.</div>
+  <div class="notice info">El sistema rota fuentes públicas RSS/Atom, GitHub, directorios y, opcionalmente, YouTube. Deduplica por título, versión y plataformas. Solo publica automáticamente si activas el permiso global y el de la fuente, hay evidencia explícita de identidad/plataforma y queda cuota. Gemini es opcional: si falla, conserva la descripción factual y el enlace. Un vídeo solo genera una referencia para revisión.</div>
   <form class="box" id="autoForm"><div class="checks">
     <label><input type="checkbox" name="enabled" ${d.config.enabled?'checked':''}> Automatización activada</label>
-    <label><input type="checkbox" name="auto_publish" ${d.config.auto_publish?'checked':''}> Permitir publicación automática solo con IA y fuente del registro verificada</label>
-    <label>Máximo de intentos al día (1–2) <input type="number" name="max_per_day" min="1" max="2" value="${d.config.max_per_day}" style="width:80px"></label>
-  </div><p><button class="btn" type="submit">Guardar configuración</button> <button class="btn secondary" type="button" id="runNow">Ejecutar ahora</button> <span id="autoMsg"></span></p>
+    <label><input type="checkbox" name="auto_publish" ${d.config.auto_publish?'checked':''}> Permitir publicación automática con fuente comprobada (Gemini no obligatorio)</label>
+    <label>Máximo de publicaciones al día (1–100) <input type="number" name="max_per_day" min="1" max="100" value="${d.config.max_per_day}" style="width:80px"></label>
+  <label>Fuentes por ejecución (1–10)<input type="number" name="sources_per_run" min="1" max="10" value="${d.config.sources_per_run||5}"></label><label>Candidatos por ejecución (1–30)<input type="number" name="candidates_per_run" min="1" max="30" value="${d.config.candidates_per_run||12}"></label></div><p><button class="btn" type="submit">Guardar configuración</button> <button class="btn secondary" type="button" id="runNow">Ejecutar ahora</button> <span id="autoMsg"></span></p>
   <p class="small muted">Último intento: ${fmtDate(d.config.last_run)||'—'} · YouTube: ${d.integrations.youtube?'configurado':'sin clave'} · IA: ${d.integrations.ai?'Gemini configurado':'plantilla sin IA'}</p></form>
-  <h3>Candidatos y borradores</h3><table class="data"><tr><th>Título</th><th>Consola</th><th>Vídeo</th><th>Estado</th><th>Nota</th></tr>
+  <p><a href="/admin/discovery" data-route>Ver candidatos nuevos, contadores y errores</a> · <a href="/admin/discovery-sources" data-route>Administrar fuentes</a></p><h3>Historial heredado de candidatos</h3><table class="data"><tr><th>Título</th><th>Consola</th><th>Vídeo</th><th>Estado</th><th>Nota</th></tr>
   ${d.candidates.map(c=>`<tr><td>${esc(c.title)}</td><td>${esc(c.console)}</td><td>${c.youtube_url?`<a href="${esc(c.youtube_url)}" target="_blank" rel="noopener">Ver</a>`:'—'}</td><td>${c.status}</td><td>${esc(c.note||'')}</td></tr>`).join('')||'<tr><td colspan="5">Sin candidatos todavía. Activa la automatización o ejecuta una búsqueda.</td></tr>'}</table>`;
   $('#autoForm').addEventListener('submit', async e => { e.preventDefault(); const f=new FormData(e.target);
-    await api('/api/admin/automation/config',{method:'POST',body:JSON.stringify({enabled:!!f.get('enabled'),auto_publish:!!f.get('auto_publish'),max_per_day:Number(f.get('max_per_day'))})});
+    await api('/api/admin/automation/config',{method:'POST',body:JSON.stringify({enabled:!!f.get('enabled'),auto_publish:!!f.get('auto_publish'),max_per_day:Number(f.get('max_per_day')),sources_per_run:Number(f.get('sources_per_run')),candidates_per_run:Number(f.get('candidates_per_run'))})});
     $('#autoMsg').innerHTML='<span class="ok-msg">Guardado.</span>'; });
   $('#runNow').addEventListener('click', async () => {
     const btn=$('#runNow');btn.disabled=true;
     try{const r=await api('/api/admin/automation/run',{method:'POST'});$('#autoMsg').textContent=r.note;}catch(e){$('#autoMsg').textContent=e.message;}finally{btn.disabled=false;}
   });
-  body.insertAdjacentHTML('beforeend','<p><a href="/admin/jobs" data-route>Ver tareas en cola y resultados ↗</a></p><p class="small muted">Horarios automáticos: 06:15 y 18:15 UTC. Máximo 1–2 intentos/día, incluso si Gemini falla. Solo se programan en el despliegue publicado de Netlify.</p>');
+  body.insertAdjacentHTML('beforeend','<p><a href="/admin/jobs" data-route>Ver tareas en cola y resultados ↗</a></p><p class="small muted">Horario automático: 07:15 UTC. La cuota cuenta publicaciones, no intentos. Consulta Descubrimiento para ver contadores e incidencias. Solo se programan en el despliegue publicado de Netlify.</p>');
 
 }
 async function adminAds(body) {
   const cfg = await api('/api/config').catch(e=>{SETUP_ERROR=e.message;return null;});
   body.innerHTML = `<h2>Publicidad (Monetag)</h2>
-  <p class="muted small">Los anuncios nunca se confunden con el botón de descarga ni interfieren con los comentarios. Activa o desactiva cada ubicación. Configura <code>MONETAG_SCRIPT_URL</code> y <code>MONETAG_ZONE_ID</code> en el servidor (o <code>MONETAG_BANNER_URL</code> si tienes un banner alojado). Utiliza solo zonas no intrusivas; no popunders ni redirecciones.</p>
-  <form class="box" id="adsForm"><div class="checks">
+  <p class="muted small">Los anuncios nunca se confunden con el botón de descarga ni interfieren con los comentarios. Activa o desactiva cada ubicación. Zonas instaladas: Vignette 12438831 e In-Page Push 12438826. No son banners: no se reserva un espacio ficticio ni se atribuyen impresiones. La zona 12438820 del service worker es de verificación y es distinta. Los scripts solo se cargan una vez en ubicaciones activas, nunca en administración. Los formatos y la entrega final dependen de Monetag.</p>
+  <form class="box" id="adsForm"><div class="checks"><label><input type="checkbox" name="vignette" ${cfg?.ads.vignette?'checked':''}> Vignette</label><label><input type="checkbox" name="in_page_push" ${cfg?.ads.in_page_push?'checked':''}> In-Page Push</label>
     <label><input type="checkbox" name="home" ${cfg?.ads.home?'checked':''}> Portada</label>
     <label><input type="checkbox" name="game" ${cfg?.ads.game?'checked':''}> Fichas de juegos</label>
     <label><input type="checkbox" name="article" ${cfg?.ads.article?'checked':''}> Artículos</label>
   </div><p><button class="btn" type="submit">Guardar</button> <span id="adsMsg"></span></p></form>`;
   $('#adsForm').addEventListener('submit', async e => { e.preventDefault(); const f=new FormData(e.target);
-    await api('/api/admin/ads',{method:'POST',body:JSON.stringify({home:!!f.get('home'),game:!!f.get('game'),article:!!f.get('article')})});
-    ADS={home:!!f.get('home'),game:!!f.get('game'),article:!!f.get('article')};
+    await api('/api/admin/ads',{method:'POST',body:JSON.stringify({home:!!f.get('home'),game:!!f.get('game'),article:!!f.get('article'),vignette:!!f.get('vignette'),in_page_push:!!f.get('in_page_push')})});
+    ADS={home:!!f.get('home'),game:!!f.get('game'),article:!!f.get('article'),vignette:!!f.get('vignette'),in_page_push:!!f.get('in_page_push')};
     $('#adsMsg').innerHTML='<span class="ok-msg">Guardado.</span>'; });
 }
 async function adminMedia(body){
@@ -461,7 +426,7 @@ async function adminAudit(body) {
 async function articlePage(){
  app.innerHTML=`<p class="crumbs"><a href="/" data-route>Archivo</a> / Notas</p><article class="prose"><span class="badge">GUÍA / 01</span><h1>Emulación responsable: antes de instalar</h1><p class="lede">Un emulador, un juego y sus recursos no son lo mismo. Vale la pena distinguirlos antes de descargar nada.</p><h2>El emulador no incluye los juegos</h2><p>Un emulador reproduce el comportamiento de otra máquina. Su licencia no concede derechos sobre juegos ni sobre la BIOS de una consola. Consulta la normativa de tu país y las condiciones del titular.</p><h2>Busca la distribución del autor</h2><p>Un proyecto libre puede ofrecer su propio código y recursos. En otros casos, un motor abierto necesita archivos comerciales que debes obtener por una vía autorizada. Que un juego sea antiguo no lo convierte en dominio público.</p>${adSlot('article','Guía')}<h2>Una comprobación HTTP tiene límites</h2><p>Que una página responda no demuestra que un archivo sea seguro ni que una distribución esté autorizada. Por eso mantenemos separadas la verificación técnica del enlace y la revisión editorial de su fuente.</p><h2>Antes de ejecutar</h2><p>Descarga desde el proyecto, revisa requisitos y licencia y verifica firmas o sumas de comprobación cuando estén disponibles. Nunca desactives las protecciones del sistema solo porque lo diga un instalador.</p><p><a href="/solicitudes" data-route>Sugerir una fuente legítima ↗</a></p></article>`;
 }
-init().catch(e=>{app.innerHTML='<h1>No se pudo cargar el archivo</h1><p>Inténtalo de nuevo en unos momentos.</p>';console.error(e);});
+window.startPixelArchivo=()=>init().catch(e=>{app.innerHTML='<h1>No se pudo cargar el archivo</h1><p>Inténtalo de nuevo en unos momentos.</p>';console.error(e);});
 
 // Explicit labels for every generated form, including the private editor.
 function wireLabels(){

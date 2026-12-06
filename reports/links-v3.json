@@ -1,0 +1,74 @@
+{
+  "date": "2026-12-06T20:53:36.497Z",
+  "version": 3,
+  "node": "v22.23.5",
+  "suite": "link-service-controlled",
+  "passed": 16,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Bloquea IPv4 privadas, loopback, link-local, multicast y CGNAT",
+      "ok": true
+    },
+    {
+      "name": "Bloquea IPv6 local y direcciones IPv4 mapeadas",
+      "ok": true
+    },
+    {
+      "name": "URL interna: ninguna conexión HTTP",
+      "ok": true
+    },
+    {
+      "name": "Protocolos, puertos y credenciales rechazados",
+      "ok": true
+    },
+    {
+      "name": "DNS público que resuelve a IP privada: bloqueado antes de conectar",
+      "ok": true
+    },
+    {
+      "name": "DNS mixto público/privado: bloqueado",
+      "ok": true
+    },
+    {
+      "name": "IP validada fijada en lookup: prevención de DNS rebinding",
+      "ok": true
+    },
+    {
+      "name": "Redirección a metadatos internos: no se solicita el destino",
+      "ok": true
+    },
+    {
+      "name": "Redirección HTTPS → HTTP se considera insegura",
+      "ok": true
+    },
+    {
+      "name": "Sigue redirecciones públicas validando cada salto",
+      "ok": true
+    },
+    {
+      "name": "Cambio de dominio no autorizado: exige revisión",
+      "ok": true
+    },
+    {
+      "name": "HEAD no permitido: GET acotado con Range",
+      "ok": true
+    },
+    {
+      "name": "404 confirmado, sin borrado del juego",
+      "ok": true
+    },
+    {
+      "name": "403 no se declara enlace caído",
+      "ok": true
+    },
+    {
+      "name": "503 temporal: tres intentos y recuperación",
+      "ok": true
+    },
+    {
+      "name": "Bucle de redirecciones: se interrumpe",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-06T20:44:54.168Z",
+  "network": "real public metadata; no provider credentials",
+  "rows": [
+    {
+      "source": "FanGamesDB directory",
+      "count": 30,
+      "sample": [
+        {
+          "title": "ActRaiser Recompiled",
+          "url": "https://fangamesdb.com/games/actraiser-recompiled.html",
+          "description": "Referencia encontrada en FanGamesDB directory.",
+          "platform_evidence": "",
+          "version": "",
+          "source": "FanGamesDB directory",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "android"
+          ],
+          "auto_publish": false
+        },
+        {
+          "title": "Aerofoil (Glider PRO)",
+          "url": "https://fangamesdb.com/games/aerofoil-glider-pro.html",
+          "description": "Referencia encontrada en FanGamesDB directory.",
+          "platform_evidence": "",
+          "version": "",
+          "source": "FanGamesDB directory",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "android"
+          ],
+          "auto_publish": false
+        }
+      ]
+    },
+    {
+      "source": "Shipwright releases",
+      "error": "HTTP 403"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "slug": "ps1",
+    "name": "PlayStation 1",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "ps2",
+    "name": "PlayStation 2",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "ps3",
+    "name": "PlayStation 3",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "psp",
+    "name": "PSP",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "ps-vita",
+    "name": "PS Vita",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "ps4",
+    "name": "PlayStation 4",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "ps5",
+    "name": "PlayStation 5",
+    "family": "PlayStation"
+  },
+  {
+    "slug": "nes",
+    "name": "NES",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "snes",
+    "name": "SNES",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "n64",
+    "name": "Nintendo 64",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "gb",
+    "name": "Game Boy",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "gbc",
+    "name": "Game Boy Color",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "gba",
+    "name": "Game Boy Advance",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "nds",
+    "name": "Nintendo DS",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "3ds",
+    "name": "Nintendo 3DS",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "gamecube",
+    "name": "GameCube",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "wii",
+    "name": "Wii",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "wii-u",
+    "name": "Wii U",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "switch",
+    "name": "Nintendo Switch",
+    "family": "Nintendo"
+  },
+  {
+    "slug": "master-system",
+    "name": "Master System",
+    "family": "Sega"
+  },
+  {
+    "slug": "mega-drive",
+    "name": "Mega Drive / Genesis",
+    "family": "Sega"
+  },
+  {
+    "slug": "saturn",
+    "name": "Saturn",
+    "family": "Sega"
+  },
+  {
+    "slug": "dreamcast",
+    "name": "Dreamcast",
+    "family": "Sega"
+  },
+  {
+    "slug": "xbox",
+    "name": "Xbox",
+    "family": "Microsoft"
+  },
+  {
+    "slug": "xbox360",
+    "name": "Xbox 360",
+    "family": "Microsoft"
+  },
+  {
+    "slug": "pc",
+    "name": "PC",
+    "family": "Ordenadores y móviles"
+  },
+  {
+    "slug": "android",
+    "name": "Android",
+    "family": "Ordenadores y móviles"
+  },
+  {
+    "slug": "linux",
+    "name": "Linux",
+    "family": "Ordenadores y móviles"
+  },
+  {
+    "slug": "macos",
+    "name": "macOS",
+    "family": "Ordenadores y móviles"
+  },
+  {
+    "slug": "web",
+    "name": "Web",
+    "family": "Ordenadores y móviles"
+  }
+]

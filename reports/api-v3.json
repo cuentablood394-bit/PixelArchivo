@@ -1,11 +1,15 @@
 {
-  "date": "2026-12-06T16:57:42.718Z",
-  "version": 2,
+  "date": "2026-12-06T20:53:35.471Z",
+  "version": 3,
   "node": "v22.23.5",
   "suite": "api-postgres-local-controlled-providers",
-  "passed": 57,
+  "passed": 58,
   "failed": 0,
   "results": [
+    {
+      "name": "Manual admin upload trusts owner link without pre-checking",
+      "ok": true
+    },
     {
       "name": "Schema + migrations are repeatable; seed has 7 public / 16 private",
       "ok": true
@@ -47,7 +51,7 @@
       "ok": true
     },
     {
-      "name": "Pending URLs are hidden from list, detail and SSR",
+      "name": "Editorially admitted URLs remain visible during a temporary check",
       "ok": true
     },
     {
@@ -115,7 +119,7 @@
       "ok": true
     },
     {
-      "name": "Create/edit draft; arbitrary posted columns ignored",
+      "name": "Manual creation/edit publishes immediately; arbitrary posted columns ignored",
       "ok": true
     },
     {
@@ -163,7 +167,7 @@
       "ok": true
     },
     {
-      "name": "Link batch persists HTTP result and hides confirmed dead sources",
+      "name": "First 404 does not archive; link states are persisted",
       "ok": true
     },
     {
@@ -183,11 +187,11 @@
       "ok": true
     },
     {
-      "name": "Automation config + two attempts/day; drafts without actual Gemini",
+      "name": "Automation config accepts configurable publication quota",
       "ok": true
     },
     {
-      "name": "Daily quota cannot be bypassed by concurrent invocations",
+      "name": "Publication quota is atomic and independent from attempts",
       "ok": true
     },
     {

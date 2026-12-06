@@ -1,0 +1,98 @@
+{
+  "date": "2026-12-06T20:53:42.332Z",
+  "version": 3,
+  "node": "v22.23.5",
+  "suite": "22-directory-acceptance-groups-local-postgresql-controlled-network",
+  "passed": 22,
+  "failed": 0,
+  "results": [
+    {
+      "name": "01 · Migraciones repetibles conservan siete fichas, comunidad y configuración",
+      "ok": true
+    },
+    {
+      "name": "02 · 30 plataformas reales y páginas editoriales SSR, incluidos sistemas sin fichas",
+      "ok": true
+    },
+    {
+      "name": "03 · Todas las nuevas APIs privadas rechazan anónimos antes de validar",
+      "ok": true
+    },
+    {
+      "name": "04 · Auth+TOTP, CSRF y origen cruzado; service role no va al cliente",
+      "ok": true
+    },
+    {
+      "name": "05 · CRUD de directorios por consola: añadir, editar, ordenar, desactivar y eliminar",
+      "ok": true
+    },
+    {
+      "name": "06 · Catálogo reutilizable de emuladores y filtros reales de consola/SO",
+      "ok": true
+    },
+    {
+      "name": "07 · Manual publica sin HTTP ni cola, URL intacta y relación multiplataforma N:M",
+      "ok": true
+    },
+    {
+      "name": "08 · Relaciones de emuladores/enlaces ordenadas y campos ampliados persisten",
+      "ok": true
+    },
+    {
+      "name": "09 · Búsqueda servidor: título, plataforma, desarrollador, género, tags, emulador y tipo",
+      "ok": true
+    },
+    {
+      "name": "10 · Paginación con total, sin duplicados y orden reciente/visitas/rating/actualización",
+      "ok": true
+    },
+    {
+      "name": "11 · RSS, Atom, GitHub, releases y directorios son adaptadores estructurados, no tres estáticos",
+      "ok": true
+    },
+    {
+      "name": "12 · Verificación exige identidad y plataforma explícitas; 200/tag/mención histórica no bastan",
+      "ok": true
+    },
+    {
+      "name": "13 · Gemini que lanza error conserva descripción y enlace; publica varios candidatos si se permite",
+      "ok": true
+    },
+    {
+      "name": "14 · Deduplicación título+versión+plataformas, sin consumir cuota por repetición",
+      "ok": true
+    },
+    {
+      "name": "15 · Cuota limita publicaciones, no borra candidatos: exceso queda como borrador",
+      "ok": true
+    },
+    {
+      "name": "16 · Errores de fuente se registran; rotación de fuentes y sin evidencia no se autopublica",
+      "ok": true
+    },
+    {
+      "name": "17 · Manual fuera de revisiones; guardar edición restaura sin HTTP y sin cambiar URL",
+      "ok": true
+    },
+    {
+      "name": "18 · 403/CAPTCHA, 503 y timeout conservan ficha; redirecciones se distinguen",
+      "ok": true
+    },
+    {
+      "name": "19 · Tres revisiones diarias 404/410 archivan sin borrar; admin restaura",
+      "ok": true
+    },
+    {
+      "name": "20 · Metadatos bloquean SSRF/protocolos/puertos antes de conectar",
+      "ok": true
+    },
+    {
+      "name": "21 · SEO SSR único, OG/Twitter/Schema/breadcrumbs, guías y sitemap sin privados",
+      "ok": true
+    },
+    {
+      "name": "22 · Comunidad, RLS de tablas/RPC nuevos y configuración Monetag separada",
+      "ok": true
+    }
+  ]
+}

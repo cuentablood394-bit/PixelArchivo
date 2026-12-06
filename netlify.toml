@@ -8,7 +8,7 @@
 
 [functions]
   node_bundler = "esbuild"
-  included_files = ["public/index.html", "services/sources.json"]
+  included_files = ["public/index.html", "lib/platforms.json", "lib/media-manifest.json"]
 
 [functions."api"]
   external_node_modules = ["sharp"]
@@ -18,6 +18,36 @@
 
 [functions."links-schedule"]
   schedule = "15 8 * * *"
+
+[[redirects]]
+  from = "/consola/*"
+  to = "/.netlify/functions/api/consola/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/consolas"
+  to = "/.netlify/functions/api/consolas"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/emuladores"
+  to = "/.netlify/functions/api/emuladores"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guias"
+  to = "/.netlify/functions/api/guias"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/guia/*"
+  to = "/.netlify/functions/api/guia/:splat"
+  status = 200
+  force = true
 
 [[redirects]]
   from = "/api/*"
@@ -87,3 +117,9 @@
   for = "/media/*"
   [headers.values]
     Cache-Control = "public, max-age=86400"
+
+[[headers]]
+  for = "/admin*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"
+    X-Frame-Options = "DENY"

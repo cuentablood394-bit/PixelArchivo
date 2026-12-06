@@ -1,88 +1,29 @@
-# Empieza aquí — Netlify + Supabase + Gemini
+# PixelArchivo 3 — actualizar tu proyecto
 
-Esta es la versión **v2**. Ya no necesitas un servidor propio ni SQLite.
+Esta entrega amplía el ZIP que compartiste; conserva Express, JavaScript sin framework, Netlify Functions, Supabase, comunidad, imágenes e identidad visual. No contiene claves privadas ni cambia las variables que ya tienes en Netlify.
 
-## 1. Supabase ya está preparado
+## Tu base ya existe: NO la reinicies
 
-El proyecto de Supabase de PixelArchivo ya fue creado y preparado. Ya están instaladas las tablas, funciones, permisos privados y siete fichas públicas iniciales. **No vuelvas a ejecutar `schema.sql` ni `seed.sql` en ese proyecto**.
+1. Haz una copia de seguridad de Postgres y Storage.
+2. En Supabase → SQL Editor ejecuta, en este orden:
+   - `supabase/migrations/003_directory.sql`
+   - `supabase/migrations/004_editorial_seed.sql`
+3. **No ejecutes otra vez `schema.sql` ni `seed.sql` en tu proyecto existente.** Los dos archivos nuevos son repetibles y no borran tus siete fichas, comentarios, ajustes o propietario. El segundo añade datos editoriales con `ON CONFLICT DO NOTHING`, sin sobrescribir lo que edites.
+4. Sustituye los archivos del repositorio por el contenido de `pixelarchivo/`. El ZIP se llama `PixelArchivo-Netlify-Ready-Supabase.zip`, compatible con el workflow de importación que ya tenías. No anides otra carpeta si Netlify toma la raíz del repositorio.
+5. Mantén tus variables actuales; revisa `NETLIFY_VARIABLES.md`. No crees contraseñas o secretos nuevos si ya funcionan.
+6. Despliega mediante Git conectado a Netlify, con build `npm run build`, publish `public`, functions `netlify/functions`, Node 22. **Arrastrar solo `public/` no despliega el backend.**
+7. Comprueba `/api/health`, `/consolas`, `/consola/android`, `/emuladores`, `/guias` y entra directamente a `/admin`. No hay enlace público a administración.
 
-La URL del proyecto se copia desde Supabase → Project Settings → API y se guarda únicamente en las variables de entorno de Netlify, no en archivos del repositorio.
+## Comportamientos importantes
 
-1. En **Authentication → Users**, crea tu usuario con correo, contraseña fuerte y correo confirmado.
-2. Desactiva el registro público de nuevos usuarios en la configuración de Auth.
-3. Ejecuta este SQL, sustituyendo el correo por el tuyo:
+- **Manual:** crear o guardar una ficha publica inmediatamente, conserva la URL y no hace HTTP. Queda fuera de las revisiones diarias. Para retirarla usa **Archivar**, no Guardar como borrador.
+- **Automático:** desactivado por defecto; conserva ajustes existentes. Activa la automatización y el permiso global de publicación, y revisa/activa el permiso por fuente. Ninguna fuente inicial tiene autopublicación activada. No se publican candidatos sin evidencia de identidad y plataforma de ejecución.
+- **Gemini opcional:** no necesitas una clave para catalogar ni descubrir. Si falta o falla, se conserva texto factual y enlace. Las claves habilitan integraciones; no garantizan cuotas.
+- **Enlaces:** tres revisiones diarias consecutivas 404/410 de todas las fuentes archivan sin borrar. 403, 451, timeout y 5xx no retiran fichas. Hay restauración privada.
+- **Monetag:** Vignette 12438831 e In-Page Push 12438826, con interruptores de formato y ubicación. No son banners. La zona 12438820 del service worker es distinta. No se han confirmado impresiones ni ingresos.
 
-```sql
-insert into public.admin_users(user_id)
-select id from auth.users
-where lower(email) = lower('TU_CORREO_AQUI')
-on conflict(user_id) do update set enabled = true;
+## Pruebas de esta entrega
 
-select a.user_id,u.email,a.enabled
-from public.admin_users a join auth.users u on u.id=a.user_id;
-```
+`npm ci && npm run build && npm run test:all` con Node 22: **128 comprobaciones/grupos correctos, 0 fallidos**. Incluye 22 grupos de aceptación nuevos y 24 recorridos Chromium. Las pruebas usan PostgreSQL local PGlite y dobles declarados de Auth/Storage/proveedores; no equivalen a desplegar en tus cuentas. Consulta `TEST_REPORT.md` y `reports/*-v3.json`.
 
-No basta con crear un usuario en Auth: sin `admin_users` no puede entrar al panel.
-
-## 2. Sube el proyecto completo a Netlify
-
-Importa el repositorio con la integración Git de Netlify.
-
-Configuración incluida en `netlify.toml`:
-- Build: `npm run build`
-- Publish: `public`
-- Functions: `netlify/functions`
-- Node: 22
-
-## 3. Añade las variables en Netlify
-
-En **Environment variables**, contexto **Production** y ámbito **Functions**:
-
-| Variable | Valor |
-|---|---|
-| `SUPABASE_URL` | URL de tu proyecto, copiada desde Supabase → Project Settings → API. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Clave secreta del proyecto → API Keys → Secret keys. Nunca la publiques ni la envíes por chat. |
-| `SUPABASE_ANON_KEY` | Clave publishable del mismo proyecto (opcional). |
-| `GEMINI_API_KEY` | Clave de Gemini API de Google AI Studio. |
-| `GEMINI_MODEL` | ID exacto de un modelo disponible con cuota gratuita en tu cuenta. |
-| `YOUTUBE_API_KEY` | Clave con YouTube Data API v3 activada. |
-| `SITE_URL` | URL de producción de Netlify, sin barra final. |
-| `SESSION_SECRET` | Secreto aleatorio propio de al menos 32 caracteres. |
-| `CRON_SECRET` | Otra cadena aleatoria distinta de al menos 32 caracteres. |
-| `ADMIN_TOTP_SECRET` | Secreto Base32 del autenticador 2FA. |
-
-Para generar los tres secretos en una terminal **local y privada**:
-
-```bash
-npm ci
-npm run secrets -- TU_CORREO
-```
-
-Añade el secreto TOTP a tu aplicación autenticadora. **No ejecutes `npm run secrets` en el build de Netlify ni compartas su salida.**
-
-## 4. Vuelve a desplegar
-
-Después de guardar las variables, lanza un **nuevo deploy de producción**.
-
-Comprueba:
-1. `/api/health` responde `ok: true`.
-2. Aparecen las siete fichas iniciales.
-3. En `/admin`, entras con tu contraseña de Supabase Auth y el código del autenticador.
-4. Prueba la cola de enlaces y las tareas.
-5. Mantén la automatización con publicación automática desactivada hasta revisar los borradores.
-
-## 5. Horarios
-
-En Netlify → Functions deben aparecer:
-- `api`
-- `automation-schedule`
-- `links-schedule`
-- `job-worker-background`
-
-Las tareas automáticas se ejecutan en el sitio publicado.
-
-## Importante
-
-- Las API keys no crean por sí solas las tablas ni el propietario.
-- No se buscan ROMs protegidas ni se inventan enlaces.
-- Sin claves o al agotar una cuota, no se simula IA ni una descarga funcional.
+No se ha desplegado esta actualización en tu Supabase/Netlify ni usado tus claves. Mira `DEPLOY.md` para instalación limpia, costes, límites y comprobaciones de producción.

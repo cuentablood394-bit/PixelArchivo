@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-06T20:53:37.403Z",
+  "version": 3,
+  "node": "v22.23.5",
+  "suite": "netlify-config-and-unconfigured-behavior",
+  "passed": 8,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Netlify publishes public/ and builds four real Functions",
+      "ok": true
+    },
+    {
+      "name": "Schedules explicitly configured in UTC, separate from background worker",
+      "ok": true
+    },
+    {
+      "name": "API/SEO rewrites take precedence and do not become SPA HTML",
+      "ok": true
+    },
+    {
+      "name": "No SQLite, persistent timers or default admin password in runtime",
+      "ok": true
+    },
+    {
+      "name": "Public frontend has no privileged env key or SDK password login",
+      "ok": true
+    },
+    {
+      "name": "CSP allows only own/Supabase images, not arbitrary scripts",
+      "ok": true
+    },
+    {
+      "name": "Environment example lists Gemini model, Supabase and independent job/session secrets",
+      "ok": true
+    },
+    {
+      "name": "Missing cloud credentials fail closed; shell can still load",
+      "ok": true
+    }
+  ]
+}

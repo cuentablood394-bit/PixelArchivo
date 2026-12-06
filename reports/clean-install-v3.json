@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-06T20:55:38.352113+00:00",
+  "node_major": 22,
+  "test": "ZIP extraído en directorio distinto, sin .env ni node_modules heredados",
+  "command": "npm ci && npm run build && npm run test:all",
+  "exit_code": 0,
+  "passed": 128,
+  "failed": 0,
+  "audit_vulnerabilities_at_test": 0,
+  "cloud_deployed": false
+}

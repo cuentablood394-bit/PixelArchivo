@@ -1,156 +1,117 @@
-# Despliegue y operación — PixelArchivo v2
+# Despliegue y operación — PixelArchivo 3
 
-La guía corta está en **START_HERE.md**. Este documento amplía decisiones de seguridad, tareas y mantenimiento.
+## 1. Arquitectura conservada
 
-## Arquitectura desplegable
+`public/` es el frontend vanilla y medios optimizados; Express en `lib/app.js` se adapta con `serverless-http` en Netlify. Supabase conserva Postgres, Auth y Storage. No hay SQLite, servidor propio, registro de visitantes, descarga de juegos al servidor ni servicio de pago obligatorio. Gemini, YouTube y el token GitHub son opcionales.
 
-- **Netlify CDN:** `public/`, con medios iniciales optimizados y fuentes de sistema.
-- **Netlify Function `api`:** Express adaptado mediante `serverless-http` para datos, acceso privado y SEO.
-- **Supabase Postgres:** fichas, comentarios, solicitudes, límites transaccionales, sesiones, bloqueos y tareas.
-- **Supabase Auth:** verifica la contraseña del propietario. Solo UUIDs habilitados en `admin_users` pueden recibir una sesión del portal.
-- **Supabase Storage:** bucket público `game-images`, escritura solamente mediante Functions; recodificación de imágenes a WebP.
-- **Gemini / YouTube:** llamadas exclusivamente desde Functions.
-- **Dos Scheduled Functions:** despachan tareas breves a `job-worker-background`; no hay servidor permanente ni temporizadores en memoria.
+Extensiones: `lib/directory.js` (validación/API/relaciones), `lib/ssr.js` (páginas indexables), `services/discovery.js` (adaptadores/evidencia), `services/web.js` (GET de metadatos acotado), `public/directory.js` (editor ampliado). Se conserva comunidad, moderación, ratings, solicitudes y media manager.
 
-Sube el proyecto completo con Git conectado a Netlify o CLI con build. Un upload estático de `public/` no instala Functions. No hace falta conectar estas cuentas a Arena para utilizar los archivos.
+## 2. Migrar TU instalación existente
 
-## Variables
+**Primero backup. No reiniciar ni ejecutar seed histórico sobre tu base.**
 
-Todas las claves van en Netlify Environment variables, ámbito Functions y contexto Production. Nunca uses prefijos `VITE_` o `NEXT_PUBLIC_` ni copies claves privilegiadas a `public/`.
+En SQL Editor de Supabase:
 
-| Variable | Obligatoria | Explicación |
-|---|---|---|
-| `SUPABASE_URL` | Sí | Origen HTTPS del proyecto. |
-| `SUPABASE_SERVICE_ROLE_KEY` | Sí | Clave de servicio con acceso a tablas y Storage. No confundir con anon. |
-| `SUPABASE_ANON_KEY` | No | Clave pública para el cliente aislado que llama a Auth. Si no está, esa llamada usa un cliente separado con la clave de servicio; nunca modifica el cliente compartido de datos. |
-| `GEMINI_API_KEY` | Para IA | Clave de Google AI Studio. |
-| `GEMINI_MODEL` | Para IA | ID exacto disponible en la cuenta y en su cuota. No hay sustitución automática por otro modelo. |
-| `YOUTUBE_API_KEY` | Para popularidad | Habilita YouTube Data API v3; restringe la clave a esa API. |
-| `SITE_URL` | Sí, recomendada explícita | URL publicada HTTPS, sin ruta ni barra final. Las tareas internas nunca toman el dominio de una cabecera del visitante. Puede utilizarse la variable `URL` de Netlify como fallback. |
-| `SESSION_SECRET` | Sí para participación/admin | Al menos 32 caracteres aleatorios, sin valores compartidos. HMAC para sesiones y huellas de conexión. |
-| `CRON_SECRET` | Sí para tareas | Otro secreto aleatorio de al menos 32 caracteres; protege el worker. |
-| `ADMIN_TOTP_SECRET` | Sí para admin | Base32, generado por ti. TOTP verificado en el backend del portal. |
-| `LINK_BATCH_SIZE` | No | 20 por defecto, máximo 40. Sube solo tras revisar cuotas y duración. |
-| `LINK_REDIRECT_ALLOWLIST` | No | Hosts adicionales exactos revisados, separados por comas. |
-| `MONETAG_SCRIPT_URL` + `MONETAG_ZONE_ID` | No | Zona no intrusiva, compatible con iframe. |
-| `MONETAG_BANNER_URL` | No | Alternativa: documento HTTPS con banner ya alojado. |
+1. `supabase/migrations/003_directory.sql`
+2. `supabase/migrations/004_editorial_seed.sql`
 
-Los secretos se generan **una vez**, no en cada build. `npm run secrets -- tu-correo` solo en terminal privada. Una rotación de `SESSION_SECRET` invalida sesiones y cambia las huellas anti-spam/votos. Una rotación de `CRON_SECRET` exige volver a desplegar todas las funciones con el mismo valor.
+Son transaccionales y repetibles. Añaden columnas/tablas/RPC/RLS, amplían CHECK de estado para `archived` y la cuota de publicaciones. El seed nuevo no reemplaza tus fichas ni configuración y no cambia credenciales. Un pequeño backfill asigna solo plataformas heredadas de nombre inequívoco; no supone que PC también significa Linux/macOS/Android.
 
-Tras modificar variables, realiza un nuevo deploy. Mantén secretos fuera de repositorios y logs. No se necesitan tokens de administración de Netlify, contraseña Postgres ni un servidor de pago en las variables de la aplicación.
+Se añaden 30 plataformas, 9 emuladores, 11 recomendaciones y 5 guías. Se configuran 20 fuentes de descubrimiento, algunas desactivadas por defecto. Los datos se pueden editar, ordenar y desactivar desde administración. No se crean juegos ficticios para llenar plataformas: las siete fichas públicas existentes se mantienen. Algunas plataformas tendrán recursos pero todavía ningún juego publicado.
 
-## Supabase: instalación y propietario
+Las migraciones no son un rollback: volver al código anterior con `archived` u otros campos nuevos no garantiza compatibilidad. Restaura un backup si necesitas revertir completamente. Probar primero sobre una copia del proyecto es recomendable.
 
-1. Usa un proyecto dedicado para no heredar políticas Storage permisivas de otras aplicaciones.
-2. Ejecuta `supabase/schema.sql`. Crea tablas, índices, RPC transaccionales y el bucket; se puede volver a ejecutar.
-3. Ejecuta `supabase/seed.sql`, opcional si prefieres empezar sin catálogo. No sobrescribe fichas existentes.
-4. Crea una cuenta de correo confirmado desde Supabase Authentication → Users.
-5. Añade su UUID a `public.admin_users` con el SQL de START_HERE.md.
-6. Deshabilita el registro de nuevos usuarios de Auth. El portal no utiliza registro público.
-7. Configura tu secreto 2FA en Netlify y en tu autenticador.
+### Instalación completamente nueva (NO tu caso)
 
-La contraseña se gestiona desde Supabase Auth. **El segundo factor del portal se verifica con `ADMIN_TOTP_SECRET` en las Functions; no es el flujo MFA integrado de Supabase Auth.** No se envía al navegador la clave de servicio ni una sesión JWT/refresh token de Supabase. Tras verificar contraseña, lista de propietarios y TOTP, el portal crea una sesión aleatoria de ocho horas, guardada como HMAC en Postgres y en una cookie HttpOnly/SameSite Lax/Secure sobre HTTPS.
+Ejecuta `supabase/schema.sql`, `supabase/seed.sql`, `003_directory.sql`, `004_editorial_seed.sql`, por ese orden. En Auth desactiva nuevos registros públicos. Crea manualmente tu usuario desde el panel de Supabase; copia su UUID real y añádelo a `public.admin_users(user_id)` con SQL parametrizado o el editor de tablas. No hay usuario ni contraseña predeterminados.
 
-Para revocar inmediatamente:
+El esquema crea el bucket público `game-images`: solo imágenes WebP, máximo 3 MB, escritura de servidor. El backend decodifica JPG/PNG/WebP, rechaza SVG, elimina metadatos al recodificar y redimensiona a un máximo de 1400 px. El bucket público solo alberga imágenes; no APK/ROM/ISO ni juegos.
 
-```sql
--- Revocar todas las sesiones del portal:
-delete from public.admin_sessions;
--- O inhabilitar un UUID concreto (sustituye por el UUID real de tu cuenta):
--- update public.admin_users set enabled=false where user_id='UUID_REAL';
-```
+## 3. Netlify
 
-El backend comprueba `enabled` en cada petición privada. Cambiar una contraseña de Auth **no revoca automáticamente** las sesiones propias del portal: ejecuta también el borrado anterior. Para recuperar TOTP, genera uno nuevo en tu entorno privado, actualiza la variable, vuelve a desplegar y revoca las sesiones.
+1. Conserva tus variables en Netlify; tabla completa en `NETLIFY_VARIABLES.md`.
+2. Publica el contenido de `pixelarchivo/` en la raíz usada por Netlify, sin anidar otra carpeta accidentalmente.
+3. Git conectado a Netlify: Node 22, build `npm run build`, publish `public`, functions `netlify/functions`; `netlify.toml` ya lo declara. Alternativa local: CLI de Netlify autenticado, `netlify deploy --build --prod`.
+4. No publiques únicamente `public/` mediante upload estático: perderías API, Auth, SSR y tareas.
+5. Las rutas de API, juego, consola, guías, emuladores, sitemap y robots se reescriben a la Function, por delante de los assets. El admin es un shell sin datos privados; todas las nuevas APIs quedan detrás del guard de sesión.
+6. Usa `/api/health` para comprobar conexión; **un 200 no valida todas las migraciones ni la entrega de anuncios**. Abre las rutas nuevas y realiza las comprobaciones de producción siguientes.
 
-## RLS y permisos
+El workflow `.github/workflows/import-zip.yml` existente se conserva: al subir `PixelArchivo-Netlify-Ready-Supabase.zip` extrae `pixelarchivo/` y hace commit. Solo usuarios de confianza deben poder subir ese ZIP. Puedes importar manualmente si no quieres usar Actions.
 
-`schema.sql` habilita RLS y retira acceso a tablas/RPC de aplicación tanto de `anon` como de `authenticated`; tampoco se conceden RPC a PUBLIC. Solo `service_role` puede ejecutar operaciones de aplicación. No hay endpoint SQL genérico. El bucket es público únicamente para leer imágenes; las subidas pasan por validación del backend y se vuelven a codificar.
+## 4. Seguridad privada
 
-Las peticiones con la clave pública del proyecto no permiten leer URLs pendientes, datos de conexión, solicitudes pendientes ni sesiones. La API pública solo devuelve datos publicados y oculta el enlace si no tiene autorización y estado `ok`. El editor privado conserva la URL problemática para poder corregirla.
+Contraseña comprobada por Supabase Auth; UUID habilitado en `admin_users`; TOTP obligatorio. Sesión aleatoria de 8 h, solo hash HMAC en DB, cookie HttpOnly/SameSite Lax/Secure en HTTPS. CSRF ligado a sesión en `x-csrf-token`, control de origen, rate limits persistentes y auditoría. Desactivar al propietario revoca inmediatamente sus sesiones. No hay tokens privilegiados en el navegador ni registro público del portal.
 
-Una persona con la clave de servicio o acceso al SQL Editor tiene privilegios elevados: mantenlos privados. Deshabilitar el registro público es una defensa adicional, no el único control de permisos.
+Todas las tablas de aplicación nuevas tienen RLS; anon/authenticated no leen ni escriben directamente. Los RPC `pa_*` nuevos son `security invoker` y solo service role tiene permiso. Storage de imágenes es público para lectura, no para escritura anónima. Revisa que tu proyecto no tenga políticas permisivas antiguas ajenas a esta aplicación.
 
-## Tareas programadas
+## 5. Flujo editorial
 
-`netlify.toml`:
+### Manual — excepción deliberada
 
-- `automation-schedule`: `15 6,18 * * *`, UTC.
-- `links-schedule`: `15 0,6,12,18 * * *`, UTC.
+Guardar desde crear/editar publica inmediatamente, conserva la URL externa y marca `manual_upload=true`, `link_state=manual`. No se ejecuta HTTP, no entra en cola ni en revisión diaria. Sí se valida sintaxis HTTPS y los campos/imágenes; esto no es verificación de accesibilidad ni de autorización. El nombre heredado `source_authorized` se usa internamente como admisión editorial, **no demuestra licencia ni oficialidad**; la procedencia real se declara en `source_kind`.
 
-Las Scheduled Functions solo registran/despachan trabajo. El worker background recibe el ID y un secreto interno; registra en Postgres `queued`, `running`, `done` o `failed`. Los reintentos tienen reclamación transaccional, leases de diez minutos, bloqueo por tipo y máximo de tres reclamaciones de una misma tarea. El resultado se guarda, no depende de esperar una respuesta de navegador.
+Para ocultar una ficha usa Archivar. Restaurar conserva registro/comentarios. Guardarla de nuevo la publica, incluso si antes era borrador o estaba archivada. Borrar es permanente, con confirmación, y elimina relaciones dependientes.
 
-La revisión de enlaces solo selecciona entradas sin comprobar o vencidas desde hace más de 24 horas. Por defecto procesa hasta 20 por ejecución, con presupuesto temporal de unos cuatro minutos más la operación en curso. El límite absoluto de cada verificación HTTP es 12 segundos, incluyendo DNS, redirecciones y reintentos. Un catálogo mayor al caudal de los lotes puede acumular trabajo: no se promete que un catálogo ilimitado se revise entero cada día.
+Selecciona plataformas de ejecución múltiples; la plataforma original va en otro campo. Los emuladores tienen catálogo reutilizable; se asocian por IDs y orden, con nota específica. El editor ofrece selección y orden por IDs; enlaces adicionales se editan como JSON validado. Los formatos desconocidos se omiten, no se completan por suposición.
 
-En `Administración → Tareas`, pulsa **Actualizar estado** para ver el resultado. Los botones manuales responden 202 **en cola**, no «completado». Si un intento queda fallido o abandonado por un problema del proveedor, revisa logs, configuración y cuota antes de volver a encolarlo. No se implementa una cola comercial con garantías de entrega exactamente una vez; el diseño evita ejecuciones simultáneas y duplicados de juegos, y limita consumo ante reintentos.
+### Descubrimiento automático
 
-Las programadas funcionan en el deploy de producción, no automáticamente en previews/ramas. El panel de Netlify permite **Run now**. Para desarrollo, `npm start` sirve API/UI pero no ejecuta cron; `netlify dev` permite probar el comportamiento de las Functions con variables locales. No abras el worker desde un enlace público: exige `CRON_SECRET`.
+Desactivado globalmente por defecto; se respetan ajustes ya existentes. Fuentes iniciales con `auto_publish=false`. Activa explícitamente los permisos global y por fuente tras revisarlas.
 
-Netlify documenta las Scheduled Functions y su ejecución solo en el sitio publicado en [1](https://docs.netlify.com/build/functions/scheduled-functions/), y Background Functions en planes credit-based incluido Free en [2](https://docs.netlify.com/build/functions/background-functions/). Las condiciones pueden cambiar; revisa la disponibilidad de tu cuenta, especialmente si usa un plan antiguo. El proyecto no habilita planes de pago.
+Adaptadores RSS/Atom, búsqueda GitHub, releases GitHub, directorio HTML con selector configurable y YouTube opcional. Por defecto rotan hasta 5 fuentes y se procesan hasta 12 candidatos por ejecución; configurable a 10 fuentes/30 candidatos. Una cola de más de 600 pendientes suspende la cosecha nueva hasta procesar el atraso. El límite diario es **publicaciones**, inicialmente 5 si ese era tu ajuste; configurable entre 1 y 100. Cambiarlo no aumenta el presupuesto de tiempo de cada ejecución ni garantiza alcanzar esa cantidad.
 
-## Gemini y YouTube
+Deduplicación normalizada de título+versión+plataformas. Una versión nueva puede actualizar una ficha automática existente y registrar el historial si se admite publicación; nunca sobrescribe una ficha manual. Se conservan fuentes, errores, descartes y contadores; los errores pueden reintentarse desde el panel.
 
-### Gemini
+Para autopublicar se exige correspondencia de título y una declaración explícita de plataforma de ejecución en la página, además de fuente/global autorizados y texto suficiente. No se infiere PC por defecto ni se usa una etiqueta como prueba. Un vídeo no se convierte en una descarga: queda como referencia/borrador. No se rechaza una fuente solo por ser de terceros. La automatización no puede demostrar licencia, integridad o funcionamiento y no ejecuta archivos.
 
-Crea una clave en Google AI Studio, selecciona un modelo realmente disponible con cuota gratuita y configura ambos valores. No confundas el acceso a la aplicación de chat con una cuota de API. El código usa `generateContent` por REST, `x-goog-api-key` y salida JSON; limita caracteres, salida y espera. No configura facturación ni añade métodos de pago.
+Los selectores y heurísticas son conservadores y pueden requerir adaptación cuando una web cambia. Un proyecto válido puede quedar como borrador si no publica evidencia legible. Los borradores no deben guardarse sin revisión: Guardar los convierte al flujo manual.
 
-Se envían solo campos editoriales permitidos del juego, nunca contraseña, cookie ni campos ocultos arbitrarios. La IA puede equivocarse: revisa datos y derechos antes de publicar. Un 429 o error devuelve una plantilla identificada sin reintento automático de Gemini. Modelo configurable para evitar fijar un modelo retirado o cambiar sin permiso a otro con condiciones distintas. Referencia de API: [3](https://ai.google.dev/api).
+Gemini solo redacta con los hechos recibidos; URL y plataformas no dependen del modelo. Si falta clave/modelo, responde inválido, cuota agotada o incluso lanza una excepción, se conserva la descripción factual. No se garantiza ausencia de alucinaciones del proveedor: revisa los textos. YouTube es señal opcional, no popularidad universal ni garantía de identidad.
 
-### YouTube
+**Limitación detectada realmente:** OpenPortsGames entrega unos 7,9 MB de HTML; su adaptador de extracción queda desactivado para respetar el límite de metadatos. Sigue recomendado como directorio externo. FanGamesDB sí produjo candidatos con el parser real. GitHub puede responder 403 por cuota anónima compartida: configura token opcional o espera la recuperación; no se interpreta como caída del proyecto.
 
-Habilita YouTube Data API v3 en tu proyecto de Google Cloud, crea una clave restringida a esa API y configura `YOUTUBE_API_KEY`. Se hacen como máximo una búsqueda y una consulta de estadísticas por intento con candidatos. Las visualizaciones se ponderan por antigüedad y se buscan coincidencias con títulos conocidos del registro. No se descargan vídeos ni se deduce de ellos una autorización de distribución.
+## 6. Tareas y revisión de enlaces
 
-### Fuentes y publicación
+- Discovery: **07:15 UTC diario** (03:15 Caracas / 02:15 Miami en diciembre).
+- Enlaces: **08:15 UTC diario** (04:15 Caracas / 03:15 Miami en diciembre).
+- Horarios declarados en `netlify.toml`, preservados del ZIP. Solo se ejecutan automáticamente en producción Netlify.
+- Las funciones programadas registran/despachan; `job-worker-background` ejecuta con secreto, claim, lease y lock de DB. Los botones encolan y devuelven 202, no simulan trabajo terminado.
+- Cada ficha automática se revisa como máximo al vencer 24 h; lote predeterminado 20 fichas, máximo 40. Si hay más, continúa en días posteriores: **no se promete revisar todo un catálogo grande cada día**. Cada ficha admite hasta 20 enlaces adicionales; el presupuesto temporal limita el trabajo de cada lote.
+- Distingue working, redirected, blocked, temporary, suspected_dead y confirmed_dead. Para confirmar caída hacen falta 3 revisiones diarias consecutivas 404/410. Si todas las fuentes están confirmadas, se archiva la ficha; no se borra.
+- 403/451/CAPTCHA/timeout/5xx y cambios de dominio no autorizados conservan la ficha. La URL original no se reemplaza silenciosamente.
+- HEAD y GET con Range mínimo para disponibilidad; GET de metadatos solo acepta tipos textuales y tiene tope/timer. Se bloquean redes internas/SSRF, DNS mixto/rebinding, credenciales, puertos arbitrarios y downgrade HTTPS. El contenido binario no se ingiere.
 
-`services/sources.json` contiene tres candidatos iniciales. Para ampliarlo, añade objetos con `title`, `console`, `url`, `publisher` y `description` verificados. La consola debe coincidir con las del portal; utiliza exclusivamente fuentes legítimas. Es una lista editorial finita, no un rastreador de cualquier juego de Internet.
+## 7. Monetag
 
-El interruptor general y la publicación automática están desactivados inicialmente. El máximo inicial es un intento/día UTC, configurable a dos. Se cuentan **intentos**, incluidos errores externos, para reducir consumo. Sin Gemini real o fuente accesible no hay publicación automática; queda borrador. Si no hay candidatos nuevos no se llama a Gemini.
+Se conservan Vignette 12438831 (`n6wxm.com/vignette.min.js`), In-Page Push 12438826 (`nap5k.com/tag.min.js`) y el service worker de verificación 12438820 (`3nbf4.com`). Carga una vez por documento, solo para ubicación/formato activado, nunca en admin. La navegación pública cambia de documento para que scripts ya ejecutados no sobrevivan a una ubicación desactivada.
 
-## Imágenes y cuotas
+No se generan banners ficticios, iframes incompatibles ni métricas. La implementación no añade overlays propios sobre navegación o descarga. **No puede garantizarse el comportamiento visual de los scripts de terceros ni inventario/impresiones reales:** validar en la cuenta, con dominio verificado y navegador sin bloqueador. Si el formato del proveedor molesta al contenido, desactívalo en el panel. La CSP no permite scripts arbitrarios; si el proveedor cambia de host, verifica antes de ampliar.
 
-Las imágenes iniciales se sirven desde Netlify, sin consumo de Storage de Supabase. Las nuevas se suben por el editor a `game-images`. Entrada máxima 3 MB y 24 megapíxeles; salida WebP hasta 1400×1400. No se almacenan archivos de juegos. No conviertas el bucket en un almacén general.
+## 8. SEO y accesibilidad
 
-El gestor de imágenes muestra las 100 más recientes y permite borrar imágenes sin referencias. Para mayor volumen o inspección completa usa Supabase Storage. El estado y los metadatos se conservan en Postgres.
+SSR para portada, fichas, plataformas, directorio de emuladores y guías; títulos/descripciones, canonical, OG/Twitter, JSON-LD y breadcrumbs. Sitemap público excluye borradores y archivados. Filtros de plataformas/emuladores llevan noindex; administración bloqueada por robots y cabeceras noindex. No se inventan valoraciones agregadas sin votos.
 
-## Verificador y SSRF
+Las plataformas nuevas son accesibles aunque aún no tengan fichas: introducción y recursos disponibles, sin juegos simulados ni secciones vacías repetidas. Se conservan cubiertas, créditos y estilos editoriales. Pruebas de navegador a 320/390 px verifican ausencia de desbordamiento en rutas representativas; no es una auditoría WCAG completa.
 
-Solo HTTP/HTTPS, sin credenciales de URL ni puertos arbitrarios. Bloquea IPv4/IPv6 privadas, loopback, link-local y rangos reservados, valida DNS y fija la IP en la conexión. Revisa cada destino de redirección antes de solicitarlo; rechaza HTTPS→HTTP. Un salto a otro dominio exige revisión/lista permitida exacta.
+## 9. Coste y mantenimiento
 
-404/410 y destino inseguro desactivan. 403, timeout o errores temporales quedan pendientes, no son prueba de borrado. Un resultado antiguo no puede habilitar una URL editada mientras se verificaba: la actualización compara la URL original. Los juegos no se eliminan. Los avisos son internos en el panel, no correos/SMS.
+No hay servicios pagados obligatorios, pero **no se garantiza gratuidad ilimitada**. Netlify consume builds, invocaciones, duración y transferencia; Supabase consume DB, Auth, Storage y egreso. Revisa límites y tarifas de tus planes actuales antes de activar muchos candidatos/anuncios. Gemini/YouTube/GitHub tienen cuotas propias. No se descargan juegos, lo que reduce el tráfico del portal a páginas y medios.
 
-## Publicidad
+Se consultan páginas con límites y fuentes por rotación; no scraping masivo. Discovery usa GET para contenido, comprobación diaria HEAD/Range para disponibilidad. `ETag` se reserva en esquema para evolución; no se implementa caché condicional HTTP en esta versión. Hay limpieza de sesiones/rate limits, logs limitados, runs 90 días y reducción de payloads antiguos. Los pendientes se conservan para no perder revisión; revisa el atraso periódicamente.
 
-Desactivada de inicio. Solo usa zonas no intrusivas, sin falsos botones de descarga, popunders o redirecciones forzadas. Las ubicaciones se guardan en Supabase y la publicidad se aísla en iframe sin permiso para navegar la ventana principal. Algunos formatos del proveedor podrían no ser compatibles: comprueba tu tag real, consentimiento y normativa antes de activar. Sin claves/zona no aparece un anuncio simulado.
+`npm run export` produce JSON privado paginado con tablas editoriales/comunitarias nuevas y heredadas, no contraseñas/sesiones Auth. No sustituye `pg_dump` ni backup de Storage; guarda las imágenes por separado. Nunca publiques exports o backups. Proyectos gratuitos de Supabase pueden pausarse por inactividad y no incluyen todas las garantías de backups de planes de pago.
 
-## Mantener coste cero
+## 10. Comprobación final en TUS cuentas (pendiente)
 
-- Mantén los planes gratuitos y evita habilitar recargas o facturación si no quieres cargos.
-- Empieza con un intento diario, borradores y publicación automática apagada.
-- No ejecutes builds o revisiones manuales sin necesidad; las Functions, el tráfico y los builds consumen cuotas.
-- Observa los paneles de uso y avisos de los proveedores. El código no evita que agotes límites ni garantiza disponibilidad indefinida.
-- Supabase puede pausar proyectos gratuitos con baja actividad; revisa su panel y sus avisos. Su comportamiento está documentado en [4](https://supabase.com/docs/guides/platform/free-project-pausing). No se incluye un sistema de tráfico ficticio para evadir condiciones.
-- Retención automática: sesiones vencidas; límites antiguos; tareas de más de 30 días; auditoría de más de 90; comprobaciones de más de 60; avisos leídos de más de 30. No elimina catálogo ni comentarios por antigüedad.
+1. Aplicar migraciones y confirmar conservación de datos/propietario.
+2. Build/deploy Netlify sin hallazgos de Secrets Scanning; comprobar Functions y rewrites.
+3. Login con contraseña+TOTP, CSRF, cerrar sesión y revocación.
+4. Subir imagen real a Storage y comprobar la lectura pública/CSP.
+5. Crear/editar una ficha manual: publicada inmediatamente, URL conservada, ninguna tarea HTTP para ella.
+6. CRUD de emuladores/directorios/plataformas, relaciones ordenadas y páginas públicas.
+7. Activar una fuente revisada y ejecutar discovery; comprobar historial/errores/cuota sin dar candidatos por publicados.
+8. Confirmar una ejecución programada de producción y la respuesta 202 del worker.
+9. Si usas proveedores, probar tus cuotas y fallos reales; no deducirlo de tests controlados.
+10. Revisar Monetag desde su panel: verificación, ubicaciones, consentimiento aplicable, layout e impresiones. Probar bots SEO sin JS y sitemap en tu dominio.
 
-## Exportación y recuperación
-
-```bash
-# Desde terminal privada, con tus variables en .env:
-npm run export
-```
-
-Genera JSON portable de tablas editoriales/comunidad y configuración en `backups/`, sin claves ni contraseñas de Auth. **No es un pg_dump completo**: no restaura por sí solo Auth, bucket ni políticas. Puede contener textos comunitarios y hashes de conexión, por lo que debes protegerlo. Copia Storage aparte.
-
-Para backup/restore completo, utiliza las herramientas oficiales de exportación de Supabase/pg_dump y su documentación vigente. Conserva además esquema, seed, registro de fuentes y secretos cifrados. Ensaya restauración; no dependas de un backup gratuito administrado que tu plan no ofrezca.
-
-## Diagnóstico rápido
-
-- **«Pendiente de configuración» / 503:** verifica URL/clave de servicio, ejecuta el esquema, comprueba que el proyecto no está pausado y vuelve a desplegar tras cambiar variables.
-- **Login rechazado:** correo confirmado, contraseña correcta, fila habilitada en `admin_users`, TOTP correcto/reloj sincronizado. No hay cuenta de ejemplo.
-- **403 de origen:** `SITE_URL` debe coincidir exactamente con la URL publicada donde abres el sitio. Las previews no son tu URL de producción.
-- **Tarea en cola indefinidamente:** comprueba las cuatro Functions, `SITE_URL`, `CRON_SECRET`, cuota y logs del worker. El 202 de Netlify no demuestra que la tarea acabó.
-- **Plantilla sin IA:** comprueba clave, modelo, acceso a la API y cuota de Gemini. No se presenta como texto generado por IA.
-- **Fuente inaccesible:** mira `link_checks`; no añadas un dominio de redirección sin revisarlo.
-- **Imagen no carga:** revisa el bucket público y que el enlace proceda del mismo proyecto. Si usas un dominio Supabase personalizado, actualiza también la CSP de `netlify.toml`.
-
-## Qué queda por validar en tu cuenta
-
-Conexión real de Supabase Auth/PostgREST/Storage, recepción de anuncios, cuotas/modelo de Gemini, búsqueda real con tu clave YouTube, horarios y reintentos en Netlify publicado, HTTPS/cookies del dominio y rendimiento bajo tráfico real. Se han hecho pruebas locales y empaquetado, no un despliegue oculto en tus cuentas.
+No se han ejecutado estos pasos contra tus cuentas desde esta sesión. Las evidencias locales y HTTP públicas están separadas en `TEST_REPORT.md`.

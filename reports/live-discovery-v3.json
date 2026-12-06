@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-06T20:44:28.924Z",
+  "network": "real, no credentials, metadata only",
+  "rows": [
+    {
+      "source": "itch.io GBA",
+      "count": 20,
+      "sample": [
+        {
+          "title": "Goodboy Galaxy DEMO [Free] [Platformer] [Windows]",
+          "url": "https://goodboygalaxy.itch.io/goodboy-galaxy-demo",
+          "description": "Exploration platform game for Game Boy Advance (and more!)",
+          "updated": "Sun, 02 May 2021 19:11:03 GMT",
+          "version": "",
+          "source": "itch.io GBA",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "gba"
+          ],
+          "auto_publish": false
+        },
+        {
+          "title": "Goodboy Galaxy (for GBA) [$20.00] [Platformer]",
+          "url": "https://goodboygalaxy.itch.io/goodboy-galaxy-gba",
+          "description": "Help Maxwell explore unfamiliar worlds, make strange new friends and contend with mysterious forces.",
+          "updated": "Fri, 03 Nov 2023 13:30:30 GMT",
+          "version": "",
+          "source": "itch.io GBA",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "gba"
+          ],
+          "auto_publish": false
+        }
+      ],
+      "duration_ms": 196
+    },
+    {
+      "source": "GitHub PS2",
+      "count": 15,
+      "sample": [
+        {
+          "title": "psbbn Nexus",
+          "url": "https://github.com/Project-KOVA/psbbn-Nexus",
+          "description": "Nexus — A new vision for PlayStation Broadband Navigator, featuring integrated game loaders, third-party HDD adapter support, and an expanded dashboard experience faithful to the original PlayStation 2 era.",
+          "platform_evidence": "luna ps2-homebrew ps2dev psbbn",
+          "developer": "Project-KOVA",
+          "updated": "2026-12-06T04:22:10Z",
+          "version": "",
+          "source": "GitHub PS2",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "ps2"
+          ],
+          "auto_publish": false
+        },
+        {
+          "title": "sdl2 ps2 gamepad",
+          "url": "https://github.com/dmcguire72/sdl2-ps2-gamepad",
+          "description": "libpad virtual controller for SDL2",
+          "platform_evidence": "ps2 ps2-controller ps2-homebrew ps2dev sdl sdl-controller sdl2",
+          "developer": "dmcguire72",
+          "updated": "2026-12-04T22:32:59Z",
+          "version": "",
+          "source": "GitHub PS2",
+          "source_kind": "community",
+          "project_type": "homebrew",
+          "platform_slugs": [],
+          "platform_hints": [
+            "ps2"
+          ],
+          "auto_publish": false
+        }
+      ],
+      "duration_ms": 645
+    },
+    {
+      "source": "OpenPortsGames",
+      "error": "Límite de metadatos",
+      "duration_ms": 748
+    }
+  ]
+}

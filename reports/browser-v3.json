@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-06T20:54:05.653Z",
+  "version": 3,
+  "node": "v22.23.5",
+  "suite": "chromium-local-postgres-controlled-cloud",
+  "passed": 24,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Desktop editorial layout, local images and real PostgreSQL catalogue",
+      "ok": true
+    },
+    {
+      "name": "Search form filters catalogue",
+      "ok": true
+    },
+    {
+      "name": "Game detail has gallery, technical data and official-source button",
+      "ok": true
+    },
+    {
+      "name": "Posting a rating/comment updates the PostgreSQL average; XSS stays text",
+      "ok": true
+    },
+    {
+      "name": "Sort comments and prepare same-game reply",
+      "ok": true
+    },
+    {
+      "name": "Suggestion form stores request privately with legitimate-source URL",
+      "ok": true
+    },
+    {
+      "name": "390 px mobile homepage has no document overflow",
+      "ok": true
+    },
+    {
+      "name": "320 px home/game/request pages remain usable without horizontal overflow",
+      "ok": true
+    },
+    {
+      "name": "Owner login requires TOTP in the form; private dashboard loads",
+      "ok": true
+    },
+    {
+      "name": "Create/edit private draft and identify Gemini fallback as non-AI",
+      "ok": true
+    },
+    {
+      "name": "Approve pending request from administration",
+      "ok": true
+    },
+    {
+      "name": "Manual link checks show queued state, not a false completed result",
+      "ok": true
+    },
+    {
+      "name": "Automation switches persist; queued execution appears in task history",
+      "ok": true
+    },
+    {
+      "name": "Advertising switches work without inventing a configured provider",
+      "ok": true
+    },
+    {
+      "name": "30 platform links, platform SSR resources and emulator/OS filters load",
+      "ok": true
+    },
+    {
+      "name": "New editorial pages and filters fit 320px screens",
+      "ok": true
+    },
+    {
+      "name": "Monetag uses two distinct scripts once on active home, none in inactive game/admin",
+      "ok": true
+    },
+    {
+      "name": "Emulator CRUD uses private forms and real arrays; edit/reorder/disable/delete persist",
+      "ok": true
+    },
+    {
+      "name": "Directorios CRUD works through the UI and changes public platform resource list",
+      "ok": true
+    },
+    {
+      "name": "Manual editor saves multiple targets and ordered emulator relationships without HTTP",
+      "ok": true
+    },
+    {
+      "name": "Source settings/discovery/private platform and guide forms are functional routes",
+      "ok": true
+    },
+    {
+      "name": "Editorial article and credits routes load",
+      "ok": true
+    },
+    {
+      "name": "Logout revokes access to backend data",
+      "ok": true
+    },
+    {
+      "name": "No uncaught JavaScript exceptions across browser workflows",
+      "ok": true
+    }
+  ]
+}

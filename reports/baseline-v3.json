@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-06T20:50:52.463352+00:00",
+  "base": "ZIP del usuario, revisión original",
+  "baseline": {
+    "passed": 53,
+    "failed": 5,
+    "scope": "primera suite, las siguientes no ejecutadas por &&"
+  },
+  "current": "Consultar api/config/links/directory/browser-v3.json",
+  "original_preserved": true,
+  "credentials_included": false
+}

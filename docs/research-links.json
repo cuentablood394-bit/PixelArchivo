@@ -1,0 +1,167 @@
+[
+  {
+    "url": "https://www.ppsspp.org/download/",
+    "status": 200,
+    "links": [
+      "/news/rss.xml",
+      "https://github.com/hrydgard/ppsspp",
+      "https://play.google.com/store/apps/details?id&#x3D;org.ppsspp.ppssppgold",
+      "https://play.google.com/store/apps/details?id&#x3D;org.ppsspp.ppsspp",
+      "https://apps.apple.com/us/app/ppsspp-psp-emulator/id6496972903",
+      "https://github.com/hrydgard/ppsspp/releases/latest",
+      "https://github.com/hrydgard/ppsspp-site"
+    ]
+  },
+  {
+    "url": "https://www.duckstation.org/",
+    "status": 200,
+    "links": [
+      "https://play.google.com/store/apps/details?id=com.github.stenzek.duckstation&hl=en_AU&gl=US",
+      "https://github.com/stenzek/duckstation/releases",
+      "https://github.com/kin37ik"
+    ]
+  },
+  {
+    "url": "https://melonds.kuribo64.net/downloads.php",
+    "status": 200,
+    "links": [
+      "rss.php",
+      "https://github.com/melonDS-emu/melonDS"
+    ]
+  },
+  {
+    "url": "https://github.com/dolphin-emu/dolphin",
+    "status": 200,
+    "links": [
+      "https://github.com/fluidicon.png",
+      "/login?return_to=https%3A%2F%2Fgithub.com%2Fdolphin-emu%2Fdolphin",
+      "https://github.com/platform",
+      "https://github.com/features/copilot",
+      "https://github.com/features/actions",
+      "https://github.com/features/code-quality",
+      "https://github.com/features/codespaces",
+      "https://github.com/security/advanced-security/code-security",
+      "https://github.com/security/advanced-security/secret-protection",
+      "https://github.com/features",
+      "https://docs.github.com/en",
+      "https://learn.github.com/skills",
+      "https://learn.github.com/credentials",
+      "https://github.com/features/ai",
+      "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview",
+      "https://github.com/marketplace",
+      "https://github.com/trending",
+      "https://github.com/open-source/sponsors"
+    ]
+  },
+  {
+    "url": "https://github.com/RPCS3/rpcs3",
+    "status": 200,
+    "links": [
+      "https://github.com/fluidicon.png",
+      "/login?return_to=https%3A%2F%2Fgithub.com%2FRPCS3%2Frpcs3",
+      "https://github.com/platform",
+      "https://github.com/features/copilot",
+      "https://github.com/features/actions",
+      "https://github.com/features/code-quality",
+      "https://github.com/features/codespaces",
+      "https://github.com/security/advanced-security/code-security",
+      "https://github.com/security/advanced-security/secret-protection",
+      "https://github.com/features",
+      "https://docs.github.com/en",
+      "https://learn.github.com/skills",
+      "https://learn.github.com/credentials",
+      "https://github.com/features/ai",
+      "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview",
+      "https://github.com/marketplace",
+      "https://github.com/trending",
+      "https://github.com/open-source/sponsors"
+    ]
+  },
+  {
+    "url": "https://github.com/Trixarian/NetherSX2-patch",
+    "status": 200,
+    "links": [
+      "https://github.com/fluidicon.png",
+      "/login?return_to=https%3A%2F%2Fgithub.com%2FTrixarian%2FNetherSX2-patch",
+      "https://github.com/platform",
+      "https://github.com/features/copilot",
+      "https://github.com/features/actions",
+      "https://github.com/features/code-quality",
+      "https://github.com/features/codespaces",
+      "https://github.com/security/advanced-security/code-security",
+      "https://github.com/security/advanced-security/secret-protection",
+      "https://github.com/features",
+      "https://docs.github.com/en",
+      "https://learn.github.com/skills",
+      "https://learn.github.com/credentials",
+      "https://github.com/features/ai",
+      "https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-copilot-overview",
+      "https://github.com/marketplace",
+      "https://github.com/trending",
+      "https://github.com/open-source/sponsors"
+    ]
+  },
+  {
+    "url": "https://pcsx2.net/",
+    "status": 200,
+    "links": []
+  },
+  {
+    "url": "https://portedgames.com/",
+    "status": 200,
+    "links": []
+  },
+  {
+    "url": "https://fangamesdb.com/android.html",
+    "status": 200,
+    "links": [
+      "/feed.xml",
+      "/games/actraiser-recompiled.html",
+      "https://github.com/DerrickGold/ar-recomp",
+      "/games/aerofoil-glider-pro.html",
+      "https://github.com/elasota/Aerofoil",
+      "/games/alabaster-dawn-and-crosscode-android.html",
+      "https://github.com/moronigranja/alabaster-android",
+      "/games/alone-in-the-dark-re-haunted.html",
+      "https://github.com/spacefarergames/AloneInTheDarkReHaunted",
+      "/games/ambermoon-net.html",
+      "https://github.com/Pyrdacor/Ambermoon.net",
+      "/games/animal-crossing-acgc-pc-port.html",
+      "https://github.com/flyngmt/ACGC-PC-Port",
+      "/games/asura-s-wrath-recomp-android.html",
+      "https://github.com/PauloUbirajara/asuras-wrath-recomp",
+      "/games/augustus.html",
+      "https://github.com/Keriew/augustus",
+      "/games/automobili-lamborghini-recomp-automobililamborghini-recomp.html"
+    ]
+  },
+  {
+    "url": "https://openportsgames.com/en/android/",
+    "status": 200,
+    "links": [
+      "https://github.com/Kymie131/openportsgames",
+      "https://github.com/Revers-BR/0ad-android-releases",
+      "https://github.com/M1LT0N3R2431/007-Project-Russia",
+      "https://github.com/Jameriquiah/2ship2harkinian",
+      "https://github.com/linkzenic/2ship2harkinian-Android",
+      "https://github.com/Waterdish/2ship2harkinian-Android",
+      "https://github.com/iscle/SpaceCadetPinball",
+      "https://github.com/ShadowPilotX/Abuse-Android",
+      "https://github.com/vzepec/ac3-decomp",
+      "https://github.com/elasota/Aerofoil",
+      "https://github.com/alondero/aerogauge-recomp",
+      "https://github.com/moronigranja/alabaster-android",
+      "https://github.com/am2r-android/AM2R-Autopatcher-Android",
+      "https://github.com/fancypantalons/Amphitere",
+      "https://github.com/eugene-lesnov/pocketband",
+      "https://github.com/zwaetschge/ACGC-Android-Port",
+      "https://github.com/Nycolazs/ACNHRecomp",
+      "https://github.com/PatchDev-AM2ARM/AM2ARM"
+    ]
+  },
+  {
+    "url": "https://itch.io/games/tag-gameboy-advance.xml",
+    "status": 200,
+    "links": []
+  }
+]
