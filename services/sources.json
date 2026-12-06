@@ -1,0 +1,5 @@
+[
+ {"title":"OpenClonk","console":"PC","url":"https://www.openclonk.org/download/","publisher":"OpenClonk Team","description":"OpenClonk es un juego libre de acción, construcción y exploración para ordenador. Consulta en su proyecto los requisitos y paquetes de cada versión."},
+ {"title":"Veloren","console":"PC","url":"https://veloren.net/download/","publisher":"Veloren Contributors","description":"Veloren es un RPG multijugador de código abierto con un mundo construido con vóxeles. Es un proyecto en desarrollo; consulta los requisitos y las notas de la versión actual."},
+ {"title":"Warzone 2100","console":"PC","url":"https://wz2100.net/","publisher":"Warzone 2100 Project","description":"Warzone 2100 es un juego de estrategia en tiempo real con construcción de bases, investigación y diseño de unidades. El proyecto comunitario distribuye una versión libre para ordenador."}
+]

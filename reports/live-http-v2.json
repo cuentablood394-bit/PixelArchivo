@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-06T16:55:43.493Z",
+  "version": 2,
+  "node": "v22.23.5",
+  "scope": "HTTP pages only; no cloud project, executables or licenses verified",
+  "results": [
+    {
+      "url": "https://www.supertux.org/download.html",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://www.supertux.org/download.html",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://www.openttd.org/downloads/openttd-releases/latest",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://www.openttd.org/downloads/openttd-releases/latest",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://www.wesnoth.org/",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://www.wesnoth.org/",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://supertuxkart.net/Download",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://supertuxkart.net/Download",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://www.openra.net/download/",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://www.openra.net/download/",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://freedoom.github.io/download.html",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://freedoom.github.io/download.html",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    },
+    {
+      "url": "https://play0ad.com/download/",
+      "ok": true,
+      "status": 200,
+      "final_url": "https://play0ad.com/download/",
+      "confirmed": false,
+      "note": "Respuesta HTTP correcta"
+    }
+  ]
+}

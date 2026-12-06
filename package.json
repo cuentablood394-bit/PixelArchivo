@@ -1,0 +1,37 @@
+{
+  "name": "pixelarchivo",
+  "version": "2.0.0",
+  "description": "PixelArchivo \u2014 Netlify Functions, Supabase y Gemini. Sin servidor persistente ni SQLite.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/build.js",
+    "secrets": "node scripts/secrets.js",
+    "test": "node scripts/test.js && node scripts/test-links.js && node scripts/test-config.js",
+    "test:browser": "node scripts/test-browser.js",
+    "test:all": "npm test && npm run test:browser",
+    "export": "node scripts/export-supabase.js",
+    "assets:refresh": "node scripts/fetch-assets.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.109.0",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "helmet": "^7.1.0",
+    "ipaddr.js": "^2.5.0",
+    "multer": "^2.5.0",
+    "otplib": "^12.0.1",
+    "serverless-http": "^4.0.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1",
+    "@iarna/toml": "^2.2.5",
+    "@playwright/test": "^1.65.2"
+  }
+}

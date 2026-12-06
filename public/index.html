@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!--SEO-->
+<title>PixelArchivo — Juegos clásicos, emulación y ports</title>
+<meta name="description" content="Catálogo de juegos clásicos de PlayStation, Nintendo, PSP y más: fichas con compatibilidad, emulador recomendado, fuentes de descarga y comunidad.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PixelArchivo — Juegos clásicos, emulación y ports">
+<meta property="og:description" content="Encuentra juegos clásicos, descubre nuevos títulos y vuelve a jugar los que marcaron una época.">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="/share.png">
+<meta name="theme-color" content="#1d2923">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="topbar"><span id="today"></span><span class="topbar-right">Catálogo independiente · Hecho por aficionados</span></div>
+<header class="masthead">
+  <a class="logo" href="/">Pixel<span>Archivo</span></a>
+  <p class="tagline">Juegos clásicos, emulación y ports.<br><em>Encuentra juegos clásicos, descubre nuevos títulos y vuelve a jugar los que marcaron una época.</em></p>
+  <form class="search" id="searchForm" role="search">
+    <label for="q">Busca por consola o escribe el nombre del juego que quieres encontrar.</label>
+    <div class="search-row">
+      <input id="q" type="search" placeholder="Ej.: Castlevania, Zelda, God of War…" autocomplete="off">
+      <select id="consoleFilter" aria-label="Consola"><option value="">Todas las consolas</option></select>
+      <button type="submit">Buscar</button>
+    </div>
+  </form>
+</header>
+<nav class="mainnav" id="mainnav">
+  <a href="/" data-route>Portada</a>
+  <a href="/?sort=recent" data-route>Recientes</a>
+  <a href="/?sort=popular" data-route>Populares</a>
+  <a href="/solicitudes" data-route>Solicitudes</a>
+  <a href="/admin" data-route class="nav-admin">Administración</a>
+</nav>
+<main id="app" aria-live="polite"></main>
+<footer class="footer">
+  <div class="footer-grid">
+    <div><strong>PixelArchivo</strong><p>Archivo de juegos clásicos mantenido por la comunidad. Fuentes oficiales, fichas útiles y una comunidad abierta. La disponibilidad HTTP no sustituye la revisión de licencias.</p></div>
+    <div><strong>Consolas</strong><p id="footerConsoles"></p></div>
+    <div><strong>Comunidad</strong><p><a href="/solicitudes">Solicitar un juego</a> · <a href="/">Ver catálogo</a> · <a href="/articulos/emulacion-responsable">Guía de emulación</a></p><p>¿No encuentras un juego? Puedes solicitarlo o dejar una sugerencia.</p></div>
+  </div>
+  <p class="footer-note">Los nombres y marcas pertenecen a sus respectivos propietarios. Este sitio no aloja archivos de juegos. <a href="/creditos.html">Imágenes y créditos</a>.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>

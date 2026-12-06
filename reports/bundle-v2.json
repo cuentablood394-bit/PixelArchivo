@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-06T16:58:44.754Z",
+  "localOnly": true,
+  "bundler": "14.7.1",
+  "functions": [
+    {
+      "name": "api",
+      "runtime": "js",
+      "size": 19225808
+    },
+    {
+      "name": "automation-schedule",
+      "runtime": "js",
+      "size": 510031
+    },
+    {
+      "name": "job-worker-background",
+      "runtime": "js",
+      "size": 510085
+    },
+    {
+      "name": "links-schedule",
+      "runtime": "js",
+      "size": 509924
+    }
+  ],
+  "extractedApiSmoke": {
+    "consoles": 200,
+    "homepage": 200,
+    "node": "v22.23.5"
+  }
+}

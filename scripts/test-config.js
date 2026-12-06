@@ -1,0 +1,19 @@
+const fs=require('node:fs');const path=require('node:path');const toml=require('@iarna/toml');
+const results=[];const assert=(v,m='Resultado inesperado')=>{if(!v)throw Error(m);};
+async function test(name,fn){try{await fn();results.push({name,ok:true});console.log('✓ '+name);}catch(e){results.push({name,ok:false,error:e.message});console.error('✗ '+name+': '+e.message);}}
+(async()=>{
+ const cfg=toml.parse(fs.readFileSync('netlify.toml','utf8'));
+ await test('Netlify publishes public/ and builds four real Functions',async()=>{assert(cfg.build.publish==='public'&&cfg.build.functions==='netlify/functions');assert(fs.readdirSync('netlify/functions').filter(f=>f.endsWith('.js')).length===4);assert(cfg.build.command==='npm run build');});
+ await test('Schedules explicitly configured in UTC, separate from background worker',async()=>{assert(cfg.functions['automation-schedule'].schedule==='15 6,18 * * *');assert(cfg.functions['links-schedule'].schedule==='15 0,6,12,18 * * *');assert(fs.existsSync('netlify/functions/job-worker-background.js'));});
+ await test('API/SEO rewrites take precedence and do not become SPA HTML',async()=>{for(const from of ['/api/*','/juego/*','/sitemap.xml','/robots.txt','/']){const r=cfg.redirects.find(x=>x.from===from);assert(r?.to.startsWith('/.netlify/functions/api/')&&r.force===true,from);}assert(!cfg.redirects.some(x=>x.from==='/*'));});
+ await test('No SQLite, persistent timers or default admin password in runtime',async()=>{const files=['server.js','lib/app.js','lib/store.js','lib/jobs.js','lib/gemini.js'];const code=files.map(f=>fs.readFileSync(f,'utf8')).join('\n');assert(!/better-sqlite3|setInterval\(|ADMIN_PASSWORD|CambiaEstaClave/.test(code));const pkg=JSON.parse(fs.readFileSync('package.json'));assert(!pkg.dependencies['better-sqlite3']&&!pkg.dependencies['bcryptjs']);});
+ await test('Public frontend has no privileged env key or SDK password login',async()=>{const pub=fs.readFileSync('public/app.js','utf8');assert(!/SUPABASE_SERVICE_ROLE_KEY|GEMINI_API_KEY\s*[:=]|YOUTUBE_API_KEY\s*[:=]|signInWithPassword|localStorage/.test(pub));assert(pub.includes("out.provider==='gemini'"));});
+ await test('CSP allows only own/Supabase images, not arbitrary scripts',async()=>{const c=cfg.headers.find(h=>h.for==='/*').values['Content-Security-Policy'];assert(c.includes("script-src 'self'")&&c.includes('https://*.supabase.co')&&c.includes("object-src 'none'"));});
+ await test('Environment example lists Gemini model, Supabase and independent job/session secrets',async()=>{const env=fs.readFileSync('.env.example','utf8');for(const key of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','GEMINI_API_KEY','GEMINI_MODEL','YOUTUBE_API_KEY','SITE_URL','SESSION_SECRET','CRON_SECRET','ADMIN_TOTP_SECRET'])assert(new RegExp('^'+key+'=','m').test(env),key);assert(!/^OPENAI_API_KEY=/m.test(env));});
+ await test('Missing cloud credentials fail closed; shell can still load',async()=>{
+  delete process.env.SUPABASE_URL;delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const {createApp}=require('../lib/app');const server=createApp().listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));
+  try{const base='http://127.0.0.1:'+server.address().port;const r=await fetch(base+'/api/health');assert(r.status===503);assert((await r.json()).error.includes('Supabase'));assert((await fetch(base+'/')).status===200);assert((await fetch(base+'/api/admin/stats')).status===401);}finally{await new Promise(r=>server.close(r));}
+ });
+ const report={date:new Date().toISOString(),version:2,node:process.version,suite:'netlify-config-and-unconfigured-behavior',passed:results.filter(x=>x.ok).length,failed:results.filter(x=>!x.ok).length,results};fs.mkdirSync('reports',{recursive:true});fs.writeFileSync('reports/config-v2.json',JSON.stringify(report,null,2));console.log(`${report.passed} correctas; ${report.failed} fallidas.`);process.exitCode=report.failed?1:0;
+})();

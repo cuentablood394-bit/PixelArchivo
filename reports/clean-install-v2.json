@@ -1,0 +1,11 @@
+{
+  "date": "2026-12-06T16:54:06.581Z",
+  "version": 2,
+  "node": "v22.23.5",
+  "cleanInstall": true,
+  "build": true,
+  "testsPassed": 98,
+  "testsFailed": 0,
+  "npmAuditKnownVulnerabilities": 0,
+  "cloudCredentialsUsed": false
+}

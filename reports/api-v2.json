@@ -1,0 +1,238 @@
+{
+  "date": "2026-12-06T16:57:42.718Z",
+  "version": 2,
+  "node": "v22.23.5",
+  "suite": "api-postgres-local-controlled-providers",
+  "passed": 57,
+  "failed": 0,
+  "results": [
+    {
+      "name": "Schema + migrations are repeatable; seed has 7 public / 16 private",
+      "ok": true
+    },
+    {
+      "name": "Application RLS enabled on every private table",
+      "ok": true
+    },
+    {
+      "name": "anon and authenticated cannot read or write games/admin sessions",
+      "ok": true
+    },
+    {
+      "name": "Dangerous RPCs have no PUBLIC/anon/authenticated execution permission",
+      "ok": true
+    },
+    {
+      "name": "Public storage bucket limited to WebP / 3 MB",
+      "ok": true
+    },
+    {
+      "name": "service_role can use private tables and RPC under enabled RLS",
+      "ok": true
+    },
+    {
+      "name": "Health reports Supabase and no fabricated provider configuration",
+      "ok": true
+    },
+    {
+      "name": "Homepage SSR and local assets load",
+      "ok": true
+    },
+    {
+      "name": "Search, console filters, sort and private drafts",
+      "ok": true
+    },
+    {
+      "name": "Postgres catalogue counts match public games",
+      "ok": true
+    },
+    {
+      "name": "Pending URLs are hidden from list, detail and SSR",
+      "ok": true
+    },
+    {
+      "name": "Game detail has related entries and atomic view increment",
+      "ok": true
+    },
+    {
+      "name": "Private endpoints deny anonymous access before write validation/upload",
+      "ok": true
+    },
+    {
+      "name": "Cross-site write origin blocked",
+      "ok": true
+    },
+    {
+      "name": "Comment validation rejects empty text and out-of-range rating",
+      "ok": true
+    },
+    {
+      "name": "Comment/rating stored atomically; averages computed in PostgreSQL",
+      "ok": true
+    },
+    {
+      "name": "Duplicate comment and per-connection cooldown enforced by DB",
+      "ok": true
+    },
+    {
+      "name": "Honeypot accepts silently without storing bot content",
+      "ok": true
+    },
+    {
+      "name": "Cross-game reply rejected; same-game reply nested without IP leak",
+      "ok": true
+    },
+    {
+      "name": "Requests remain private pending moderation; legitimate URL stored",
+      "ok": true
+    },
+    {
+      "name": "Duplicate request / unsafe suggested URL rejected",
+      "ok": true
+    },
+    {
+      "name": "Supabase Auth password failure, non-owner and missing 2FA denied",
+      "ok": true
+    },
+    {
+      "name": "Owner login requires valid TOTP; tokens stay out of JSON/localStorage",
+      "ok": true
+    },
+    {
+      "name": "Tampered session rejected and only session hash is stored",
+      "ok": true
+    },
+    {
+      "name": "Disabling owner revokes existing sessions immediately",
+      "ok": true
+    },
+    {
+      "name": "Admin stats and editor retain pending source URLs",
+      "ok": true
+    },
+    {
+      "name": "Publish requires authorized source and safe HTTPS URL",
+      "ok": true
+    },
+    {
+      "name": "Create/edit draft; arbitrary posted columns ignored",
+      "ok": true
+    },
+    {
+      "name": "Foreign Storage URL and invalid gallery/color rejected",
+      "ok": true
+    },
+    {
+      "name": "Storage image upload decodes/re-encodes, no local filesystem writes",
+      "ok": true
+    },
+    {
+      "name": "SVG upload is rejected and storage gallery works",
+      "ok": true
+    },
+    {
+      "name": "Media manager lists Storage images and prevents deleting referenced art",
+      "ok": true
+    },
+    {
+      "name": "Comment report/review/block/unblock and private report details",
+      "ok": true
+    },
+    {
+      "name": "Helpful votes unique per connection",
+      "ok": true
+    },
+    {
+      "name": "Moderate request; only approved request can receive a unique vote",
+      "ok": true
+    },
+    {
+      "name": "No Gemini key: explicit non-AI template",
+      "ok": true
+    },
+    {
+      "name": "Manual actions return queue status, not fabricated completed work",
+      "ok": true
+    },
+    {
+      "name": "Distributed DB rate limit is atomic across concurrent requests",
+      "ok": true
+    },
+    {
+      "name": "DB job lock has a token; competing workers cannot both acquire it",
+      "ok": true
+    },
+    {
+      "name": "Link batch persists HTTP result and hides confirmed dead sources",
+      "ok": true
+    },
+    {
+      "name": "Daily link batch skips checked items; stale result cannot change a replaced URL",
+      "ok": true
+    },
+    {
+      "name": "Failed background work is recorded, not reported as completed",
+      "ok": true
+    },
+    {
+      "name": "Job claims are idempotent; recorded result survives separate executions",
+      "ok": true
+    },
+    {
+      "name": "Automation disabled means no provider consumption",
+      "ok": true
+    },
+    {
+      "name": "Automation config + two attempts/day; drafts without actual Gemini",
+      "ok": true
+    },
+    {
+      "name": "Daily quota cannot be bypassed by concurrent invocations",
+      "ok": true
+    },
+    {
+      "name": "Gemini request uses official API, key header and structured JSON (controlled response)",
+      "ok": true
+    },
+    {
+      "name": "Gemini 429/invalid JSON use explicit fallback without retry or auto-publish",
+      "ok": true
+    },
+    {
+      "name": "YouTube search + statistics rank recognized games only (controlled API)",
+      "ok": true
+    },
+    {
+      "name": "Internal dispatcher uses configured SITE_URL, secret header and persistent dedupe",
+      "ok": true
+    },
+    {
+      "name": "Background worker rejects missing/wrong secret before touching Supabase",
+      "ok": true
+    },
+    {
+      "name": "Ads save toggles; no account means no simulated ad",
+      "ok": true
+    },
+    {
+      "name": "SEO has unique title, safe JSON-LD, canonical and public-only sitemap",
+      "ok": true
+    },
+    {
+      "name": "Serverless adapter handles direct and rewrite-style Netlify paths",
+      "ok": true
+    },
+    {
+      "name": "SEO escapes script-breaking user text while keeping valid structured data",
+      "ok": true
+    },
+    {
+      "name": "Persistent login throttling returns 429",
+      "ok": true
+    },
+    {
+      "name": "Delete draft, logout and expired/disabled sessions stay private",
+      "ok": true
+    }
+  ]
+}
