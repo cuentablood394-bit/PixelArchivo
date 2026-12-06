@@ -16,7 +16,7 @@ async function test(name,fn){calls=[];replies=[];lookups=0;dnsRecords=[{address:
 (async()=>{try{
  await test('Bloquea IPv4 privadas, loopback, link-local, multicast y CGNAT',async()=>{for(const ip of ['127.0.0.1','10.0.0.1','172.16.0.1','192.168.0.1','169.254.169.254','0.0.0.0','100.64.0.1','224.0.0.1'])assert(!publicAddress(ip),ip);});
  await test('Bloquea IPv6 local y direcciones IPv4 mapeadas',async()=>{for(const ip of ['::1','::','fe80::1','fc00::1','fd00::1','::ffff:127.0.0.1'])assert(!publicAddress(ip),ip);assert(publicAddress('2606:4700:4700::1111'));});
- await test('URL interna: ninguna conexión HTTP',async()=>{for(const u of ['http://localhost','http://127.1','https://[::1]','http://169.254.169.254','https://[::ffff:127.0.0.1]']){const r=await checkUrl(u);assert(!r.ok&&r.confirmed,u);}assert(calls.length===0);});
+ await test('URL interna: ninguna conexión HTTP',async()=>{for(const u of ['http://localhost','http://127.1','https://[::1]','http://169.254.169.254','https://[::ffff:127.0.0.1]']){const r=await checkUrl(u);assert(!r.ok&&!r.confirmed,u);}assert(calls.length===0);});
  await test('Protocolos, puertos y credenciales rechazados',async()=>{for(const u of ['file:///etc/passwd','ftp://example.org','https://example.org:8080','https://name:pass@example.org'])assert(!(await checkUrl(u)).ok);assert(calls.length===0);});
  await test('DNS público que resuelve a IP privada: bloqueado antes de conectar',async()=>{dnsRecords=[{address:'10.0.0.2',family:4}];assert(!(await checkUrl('https://public.example')).ok);assert(calls.length===0);});
  await test('DNS mixto público/privado: bloqueado',async()=>{dnsRecords.push({address:'127.0.0.1',family:4});assert(!(await checkUrl('https://public.example')).ok);assert(calls.length===0);});
