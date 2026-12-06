@@ -1,16 +1,16 @@
 # Variables de Netlify — PixelArchivo
 
-Configura todas las variables en **Netlify → Site configuration → Environment variables**, para el contexto **Production** y el ámbito **Functions**. Después ejecuta un nuevo deploy.
+Configura todas las variables en **Netlify → Site configuration → Environment variables**, para **Production** y el ámbito **Functions**. Después ejecuta un nuevo deploy.
 
-## Supabase (proyecto ya preparado)
+## Supabase
 
 | Variable | Valor |
 |---|---|
-| `SUPABASE_URL` | `https://qpjchibgkqncuyqhtcqx.supabase.co` |
-| `SUPABASE_SERVICE_ROLE_KEY` | La clave secreta del proyecto en Supabase → Project Settings → API Keys → Secret keys. No se incluye en este ZIP. |
-| `SUPABASE_ANON_KEY` | `sb_publishable_326eHIOdIarIjOQt6_816g_iuO1TSUm` (opcional; también está en `.env.example`) |
+| `SUPABASE_URL` | URL del proyecto que aparece en Supabase → Project Settings → API. Cópiala directamente en Netlify; no la guardes en Git. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Clave secreta del proyecto en Supabase → Project Settings → API Keys → Secret keys. |
+| `SUPABASE_ANON_KEY` | Clave publishable del mismo proyecto (opcional). |
 
-**Importante:** `SUPABASE_SERVICE_ROLE_KEY` es privada y solo va en Netlify Functions. No la pongas en `public/`, en GitHub, en el ZIP público ni en el navegador. No la compartas por este chat.
+**Importante:** `SUPABASE_SERVICE_ROLE_KEY` es privada y solo va en Netlify Functions. Nunca la pongas en `public/`, GitHub, el ZIP público ni el navegador. No la compartas por chat.
 
 ## APIs y sitio
 
@@ -36,7 +36,7 @@ Configura todas las variables en **Netlify → Site configuration → Environmen
 
 1. Crear tu usuario en Supabase → Authentication → Users.
 2. Desactivar el registro público.
-3. Insertar tu `user_id` en `public.admin_users` usando el SQL de `START_HERE.md`.
+3. Autorizar el `user_id` en `public.admin_users` usando el SQL de `START_HERE.md`.
 4. Generar y guardar los secretos localmente.
 5. Configurar las variables y volver a desplegar.
 
