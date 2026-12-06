@@ -68,9 +68,7 @@ async function checkUrl(url) {
       last=await follow(url,signal);
       if(last.ok || ![429,500,502,503,504].includes(last.status)) return last;
     } catch(e) {
-      const blocked=/bloqueado|permitido|insegura|Bucle|redirecciones/i.test(e.message);
-      last={ok:false,status:0,confirmed:blocked,final_url:'',note:e.message.slice(0,180)};
-      if(blocked) return last;
+      last={ok:false,status:0,confirmed:false,final_url:'',note:e.message.slice(0,180)};
     }
     if(signal.aborted) break;
     if(n<2) await new Promise(r=>setTimeout(r,300*(n+1)));
