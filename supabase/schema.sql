@@ -22,6 +22,7 @@ create table if not exists public.games (
  download_url text not null default '', download_source text not null default '',
  download_kind text not null default 'official' check(download_kind in ('official','direct')),
  source_authorized boolean not null default false,
+ manual_upload boolean not null default false,
  download_status text not null default 'pending' check(download_status in ('ok','dead','pending')),
  credits text not null default '', tags text not null default '',
  status text not null default 'draft' check(status in ('draft','published')),
