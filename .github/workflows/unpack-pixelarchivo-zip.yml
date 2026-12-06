@@ -1,0 +1,61 @@
+name: Deploy uploaded PixelArchivo ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "PixelArchivo-Netlify-Ready-Supabase (1).zip"
+      - ".github/workflows/unpack-pixelarchivo-zip.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  unpack-and-deploy:
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract ZIP and replace project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          ZIP="PixelArchivo-Netlify-Ready-Supabase (1).zip"
+          test -s "$ZIP"
+          mkdir -p /tmp/pixelarchivo-extract
+          unzip -q "$ZIP" -d /tmp/pixelarchivo-extract
+          SRC="/tmp/pixelarchivo-extract/pixelarchivo"
+          if [ ! -d "$SRC" ]; then
+            echo "Expected folder pixelarchivo/ was not found in the uploaded ZIP."
+            find /tmp/pixelarchivo-extract -maxdepth 2 -type f | head -50
+            exit 1
+          fi
+          test -f "$SRC/package.json"
+          test -f "$SRC/netlify.toml"
+          test -d "$SRC/netlify"
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='PixelArchivo-Netlify-Ready-Supabase (1).zip' \
+            "$SRC/" ./
+          test -f package.json
+          test -f netlify.toml
+          test -d netlify/functions
+
+      - name: Commit extracted website to main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No extracted changes to commit."
+            exit 0
+          fi
+          git commit -m "Deploy uploaded PixelArchivo ZIP [skip ci]"
+          git push origin HEAD:main
