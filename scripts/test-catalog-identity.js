@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict');
+const {identityText,identityUrl,sameProject,loadCatalog}=require('../lib/catalog-identity');
+(async()=>{
+ let tests=0;const ok=(v)=>{assert.ok(v);tests++;};
+ const base={id:1,title:'PSP-Dóom',developer:'Autor',console:'PSP',platform_slugs:['psp'],download_url:'https://example.com/project'};
+ ok(identityText('PSP-Dóom')==='pspdoom');
+ ok(identityText('Pong+')!==identityText('Pong'));
+ ok(identityUrl(' https://example.com/project/#a ')==='https://example.com/project');
+ ok(sameProject(base,{...base,slug:'otro',version:'v99'}));
+ ok(sameProject(base,{...base,title:'psp doom',developer:'AUTOR',download_url:'https://example.com/new-version'}));
+ ok(sameProject(base,{...base,platform_slugs:['linux','psp'],download_url:'https://example.com/new-version'}));
+ ok(sameProject(base,{...base,title:'Alias',platform_slugs:['pc']}));
+ ok(!sameProject(base,{...base,developer:'Otro autor',download_url:'https://example.com/different-project'}));
+ ok(!sameProject(base,{...base,platform_slugs:['pc'],download_url:'https://example.com/different-project'}));
+ ok(!sameProject({...base,title:'',download_url:''},{...base,title:'',download_url:''}));
+ const fixture=Array.from({length:1503},(_,id)=>({...base,id})),ranges=[];
+ const sb={from(t){assert.equal(t,'games');return {select(){return this;},order(){return this;},range(a,b){ranges.push([a,b]);return Promise.resolve({data:fixture.slice(a,b+1),error:null});}};}};
+ const rows=await loadCatalog(sb,async q=>{const r=await q;return r.data;});
+ ok(rows.length===1503&&rows.at(-1).id===1502);ok(ranges.length===4);
+ console.log(JSON.stringify({passed:tests,failed:0,cases:['normalización','símbolos significativos','URLs','versiones','acentos y mayúsculas','plataformas solapadas','alias con misma URL','autores distintos','destinos distintos','campos vacíos','paginación superior a 1000','lote final incompleto']}));
+})().catch(e=>{console.error(e);process.exitCode=1;});

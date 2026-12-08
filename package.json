@@ -1,7 +1,7 @@
 {
   "name": "pixelarchivo",
   "version": "3.0.0",
-  "description": "PixelArchivo \u2014 Netlify Functions, Supabase y Gemini. Sin servidor persistente ni SQLite.",
+  "description": "PixelArchivo — Netlify Functions, Supabase y Gemini. Sin servidor persistente ni SQLite.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -13,7 +13,8 @@
     "test:all": "npm test && npm run test:browser",
     "export": "node scripts/export-supabase.js",
     "assets:refresh": "node scripts/fetch-assets.js",
-    "test:directory": "node scripts/test-directory.js"
+    "test:directory": "node scripts/test-directory.js",
+    "test:identity": "node scripts/test-catalog-identity.js"
   },
   "engines": {
     "node": ">=22"
